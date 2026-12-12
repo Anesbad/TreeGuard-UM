@@ -1,0 +1,5 @@
+<resources>
+    <style name="Base.Theme.TreeGuardUM" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#A5D6B4</item>
+    </style>
+</resources>
