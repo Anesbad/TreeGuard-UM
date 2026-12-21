@@ -1,6 +1,20 @@
 # TreeGuard UM
 
-WIA2007 Android starter for a Universiti Malaya campus tree hazard reporting prototype aligned with SDG target 13.1. The app currently opens to a single starter screen.
+WIA2007 Android starter for a Universiti Malaya campus tree hazard reporting prototype aligned with SDG target 13.1. This branch adds M6 Admin Triage with a local PostgreSQL/PostGIS demo. The account picker is debug-only. Firebase, live map, upload, notification delivery and the signed team build still require integration.
+
+## Review M6
+
+Start one emulator in Android Studio. For a fresh checkout, run these commands from the project root with Android Studio’s JDK and Node 22.18+.
+
+~~~powershell
+.\gradlew.bat :app:assembleDebug
+npm.cmd --prefix tools/admin-demo ci --ignore-scripts
+npm.cmd --prefix tools/admin-demo run review
+~~~
+
+On an already built checkout, only the last command is needed. The launcher forwards port 8786 to loopback, starts the in-memory database, installs the existing debug APK, and opens the app. Leave the terminal running. Choose **Use fixture Admin** and **Open Admin Triage**. Press Ctrl+C when finished. Restarting the server resets the sample data.
+
+See [M6 test steps and integration checklist](docs/M6.md), [manual server setup](tools/admin-demo/README.md) and [database contract](supabase/admin/README.md).
 
 ## Run locally
 

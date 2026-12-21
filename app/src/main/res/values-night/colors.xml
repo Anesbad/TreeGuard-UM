@@ -1,0 +1,6 @@
+<resources>
+    <color name="tg_surface_variant">#1F312B</color>
+    <color name="tg_text_secondary">#C4D2CA</color>
+    <color name="tg_divider">#44554E</color>
+    <color name="tg_primary">#A5D6B4</color>
+</resources>

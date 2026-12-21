@@ -1,0 +1,4 @@
+<resources>
+    <string name="fixture_heading">Local demo</string>
+    <string name="fixture_info">Use a sample account to review fictional campus incidents. Restart the demo server to reset the data.</string>
+</resources>
