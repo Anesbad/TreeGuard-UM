@@ -1,6 +1,15 @@
 <resources>
     <style name="Base.Theme.TreeGuardUM" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">#21563D</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorBackground">#FBFDF9</item>
+        <item name="colorSurface">#FBFDF9</item>
+        <item name="colorSurfaceContainer">#FFFFFF</item>
+        <item name="colorSurfaceContainerLow">#FFFFFF</item>
+        <item name="colorSecondaryContainer">#D7EFDF</item>
+        <item name="colorOnSecondaryContainer">#133D2A</item>
+        <item name="colorOnSurface">#17221B</item>
+        <item name="colorSecondary">#265E41</item>
     </style>
 
     <style name="Theme.TreeGuardUM" parent="Base.Theme.TreeGuardUM" />

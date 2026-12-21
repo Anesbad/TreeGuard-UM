@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="tg_primary">#21563D</color>
+    <color name="tg_surface_variant">#EEF3EF</color>
+    <color name="tg_badge_visible_bg">#E6F4EA</color>
+    <color name="tg_badge_visible_fg">#1B5E20</color>
+    <color name="tg_badge_flag_bg">#FDECEC</color>
+    <color name="tg_badge_flag_fg">#B3261E</color>
+    <color name="tg_badge_muted_bg">#ECEFF1</color>
+    <color name="tg_badge_muted_fg">#455A64</color>
+    <color name="tg_badge_warn_bg">#FFF4E5</color>
+    <color name="tg_badge_warn_fg">#8A4B00</color>
+    <color name="tg_text_secondary">#4F5B54</color>
+    <color name="tg_divider">#D6DDD8</color>
 </resources>

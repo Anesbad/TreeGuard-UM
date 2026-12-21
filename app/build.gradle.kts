@@ -18,8 +18,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    val apiBaseUrlOverride = providers.gradleProperty("treeguardApiBaseUrl").orNull
+
     buildTypes {
+        debug {
+            val debugUrl = apiBaseUrlOverride ?: "http://127.0.0.1:8786/v1"
+            buildConfigField("String", "API_BASE_URL", "\"${debugUrl.replace("\"", "\\\"")}\"")
+        }
         release {
+            val releaseUrl = apiBaseUrlOverride ?: "https://REPLACE_WITH_PROJECT.supabase.co/functions/v1/treeguard/v1"
+            buildConfigField("String", "API_BASE_URL", "\"${releaseUrl.replace("\"", "\\\"")}\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -37,6 +49,13 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.okhttp)
+    implementation(libs.gson)
+    implementation(libs.recyclerview)
+    implementation(libs.swiperefreshlayout)
+    implementation(libs.fragment)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.livedata)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
