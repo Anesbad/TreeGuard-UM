@@ -342,7 +342,7 @@ test("FR6.2 dismiss_flag, hide_photo downgrade, alert cancellation, and idempote
     assert.equal((await respond(request(previewPath, {token: null}))).status, 401);
     const preview = await readJson(await respond(request(previewPath)));
     const image = await respond(new Request(preview.url));
-    assert.equal(image.headers.get("content-type"), "image/png");
+    assert.equal(image.headers.get("content-type"), "image/jpeg");
     assert.equal(image.headers.get("cache-control"), "no-store");
     assert.ok((await image.arrayBuffer()).byteLength > 100);
     assert.equal((await respond(new Request(preview.url + "bad"))).status, 404);

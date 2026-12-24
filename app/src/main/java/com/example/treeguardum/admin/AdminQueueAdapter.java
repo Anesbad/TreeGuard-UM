@@ -132,19 +132,14 @@ public final class AdminQueueAdapter extends RecyclerView.Adapter<AdminQueueAdap
             metaView.setText(context.getString(R.string.admin_item_meta_format, areaLabel, timeLabel));
             zoneStateView.setText(context.getString(R.string.admin_item_zone_format, zoneLabel));
 
-            // Status pill with distinct text and contrast
             statusBadgeView.setText(visibilityLabel);
-            if ("visible".equals(item.visibility)) {
-                styleBadge(context, statusBadgeView, R.color.tg_badge_visible_bg, R.color.tg_badge_visible_fg);
-            } else if ("hidden".equals(item.visibility)) {
-                styleBadge(context, statusBadgeView, R.color.tg_badge_warn_bg, R.color.tg_badge_warn_fg);
-            } else {
-                styleBadge(context, statusBadgeView, R.color.tg_badge_muted_bg, R.color.tg_badge_muted_fg);
-            }
+            statusBadgeView.setTextColor(com.google.android.material.color.MaterialColors.getColor(
+                    statusBadgeView, com.google.android.material.R.attr.colorOnSurfaceVariant));
 
             // Photo indicator
+            photoStateView.setVisibility(View.VISIBLE);
             if (!item.hasPhoto) {
-                photoStateView.setText(R.string.admin_photo_none);
+                photoStateView.setVisibility(View.GONE);
             } else if (item.photoHidden) {
                 photoStateView.setText(R.string.admin_photo_hidden);
             } else {
@@ -164,10 +159,10 @@ public final class AdminQueueAdapter extends RecyclerView.Adapter<AdminQueueAdap
             if (!openFlags.isEmpty()) {
                 int count = openFlags.size();
                 flagBadgeView.setText(context.getResources().getQuantityString(R.plurals.admin_flag_count, count, count));
-                styleBadge(context, flagBadgeView, R.color.tg_badge_flag_bg, R.color.tg_badge_flag_fg);
+                styleBadge(context, flagBadgeView, R.color.tg_badge_warn_bg, R.color.tg_badge_warn_fg);
                 TextViewCompat.setCompoundDrawableTintList(
                         flagBadgeView,
-                        ColorStateList.valueOf(ContextCompat.getColor(context, R.color.tg_badge_flag_fg))
+                        ColorStateList.valueOf(ContextCompat.getColor(context, R.color.tg_badge_warn_fg))
                 );
                 flagBadgeView.setVisibility(View.VISIBLE);
 
