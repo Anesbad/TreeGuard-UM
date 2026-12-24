@@ -33,6 +33,6 @@ The debug app connects to http://127.0.0.1:8786/v1 through this tunnel. No LAN p
 
 ## Limitations
 
-- The two sample photo reports use a labelled illustration. Only the active fixture admin can request a 60-second preview URL. This fixture does not implement the M2 public photo service.
+- The two sample photo reports use the supplied demo image. Only the active fixture admin can request a 60-second preview URL. This fixture does not implement the M2 public photo service.
 - Non-M6 routes (`PUT /admin/users/{uid}/role`, `POST /admin/broadcasts`, map/report/parking endpoints) return `404 NOT_FOUND`.
 - State resets every time the server restarts.

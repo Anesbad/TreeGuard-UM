@@ -44,8 +44,8 @@ export async function createFixture() {
         if (path.startsWith("/fixture-photo/") && request.method === "GET") {
             const ticket = path.slice("/fixture-photo/".length);
             if ((tickets.get(ticket) ?? 0) <= Date.now()) return new Response(null, {status:404});
-            const picture = await readFile(new URL("./sample.png", import.meta.url));
-            return new Response(picture, {headers: {"content-type":"image/png","cache-control":"no-store"}});
+            const picture = await readFile(new URL("./sample.jpg", import.meta.url));
+            return new Response(picture, {headers: {"content-type":"image/jpeg","cache-control":"no-store"}});
         }
         const photo = path.match(/^\/reports\/([a-f0-9-]{36})\/photo$/i);
         if (photo && request.method === "GET") {
