@@ -2,10 +2,17 @@
   "name": "treeguard-admin-demo",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
-  "scripts": { "start": "node demo.mjs", "review": "node review.mjs", "test": "node --test admin.test.mjs" },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node demo.mjs",
+    "review": "node review.mjs",
+    "test": "node --test admin.test.mjs report.test.mjs"
+  },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
-    "@electric-sql/pglite-postgis": "0.3.3"
+    "@electric-sql/pglite-postgis": "0.3.3",
+    "jpeg-js": "0.4.4"
   }
 }

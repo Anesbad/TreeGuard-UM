@@ -22,6 +22,13 @@ public final class DebugSessionControls {
 
     private static volatile String activeToken;
 
+    public static void restore(Context context, AppContainer container) {
+        if (!"http://127.0.0.1:8786/v1".equals(ApiConfig.baseUrl())) return;
+        String role = context.getSharedPreferences("fixture",0).getString("role","");
+        activeToken = role.equals("reporter") ? TOKEN_REPORTER : role.equals("admin") ? TOKEN_ADMIN : null;
+        installSessionProvider(container);
+    }
+
     private DebugSessionControls() {
     }
 
@@ -33,6 +40,8 @@ public final class DebugSessionControls {
             public String getAccessToken() {
                 return activeToken;
             }
+
+            @Override public String cachedUid() { return TOKEN_REPORTER.equals(activeToken) ? "demo-reporter" : TOKEN_ADMIN.equals(activeToken) ? "demo-admin" : null; }
 
             @Override
             public void clearSession() {
@@ -65,14 +74,17 @@ public final class DebugSessionControls {
 
         host.addView(createButton(context, "Use fixture Admin", () -> {
             activeToken = TOKEN_ADMIN;
+            context.getSharedPreferences("fixture",0).edit().putString("role","admin").apply();
             onSessionChanged.run();
         }));
         host.addView(createButton(context, "Use fixture Reporter", () -> {
             activeToken = TOKEN_REPORTER;
+            context.getSharedPreferences("fixture",0).edit().putString("role","reporter").apply();
             onSessionChanged.run();
         }));
         host.addView(createButton(context, "Sign out", () -> {
             activeToken = null;
+            context.getSharedPreferences("fixture",0).edit().putString("role","").apply();
             onSessionChanged.run();
         }));
     }
