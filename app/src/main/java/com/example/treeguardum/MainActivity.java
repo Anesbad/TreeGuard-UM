@@ -15,11 +15,16 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.treeguardum.admin.AdminActivity;
+import com.example.treeguardum.auth.LoginActivity;
+import com.example.treeguardum.auth.VerifyEmailActivity;
+import com.example.treeguardum.core.ApiConfig;
 import com.example.treeguardum.core.ApiError;
 import com.example.treeguardum.core.AppContainer;
 import com.example.treeguardum.core.DebugSessionControls;
 import com.example.treeguardum.core.SessionProfile;
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -42,7 +47,22 @@ public class MainActivity extends AppCompatActivity {
         });
 
         container = AppContainer.getInstance();
-        if (!container.getSessionProvider().isSignedIn()) {
+        if (!"http://127.0.0.1:8786/v1".equals(ApiConfig.baseUrl())) {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                Intent intent = new Intent(this, LoginActivity.class);
+                startActivity(intent);
+                finish();
+                return;
+            }
+            if (!user.isEmailVerified()) {
+                Intent intent = new Intent(this, VerifyEmailActivity.class);
+                startActivity(intent);
+                finish();
+                return;
+            }
+            user.getIdToken(false).addOnCompleteListener(this, task -> refreshSession());
+        } else if (!container.getSessionProvider().isSignedIn()) {
             DebugSessionControls.installSessionProvider(container);
         }
 
@@ -65,6 +85,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (container.getSessionProvider().cachedUid() != null
+                && !container.getSessionProvider().isSignedIn()) {
+            return;
+        }
         refreshSession();
     }
 
