@@ -1,8 +1,14 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
 
 const PROJECT_ID = "treeguard-um";
 const JWKS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"),
+);
+
+const db = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
 function jsonError(status: number, code: string, message: string) {
@@ -15,12 +21,12 @@ function jsonError(status: number, code: string, message: string) {
 Deno.serve(async (req) => {
   const url = new URL(req.url);
 
-  // Only handle GET /v1/me
+  // only support GET /v1/me for now
   if (req.method !== "GET" || !url.pathname.endsWith("/v1/me")) {
     return jsonError(404, "NOT_FOUND", "Not found");
   }
 
-  // Grab bearer token from header
+  // get bearer token
   const authHeader = req.headers.get("Authorization") ?? "";
   if (!authHeader.startsWith("Bearer ")) {
     return jsonError(401, "MISSING_TOKEN", "Missing bearer token");
@@ -30,7 +36,7 @@ Deno.serve(async (req) => {
     return jsonError(401, "MISSING_TOKEN", "Missing bearer token");
   }
 
-  // Verify Firebase ID token
+  // verify firebase token signature + issuer/audience
   let payload;
   try {
     const res = await jwtVerify(token, JWKS, {
@@ -47,15 +53,11 @@ Deno.serve(async (req) => {
     return jsonError(401, "INVALID_CLAIMS", "Missing user id");
   }
 
-  // Both timestamps must already have happened (like a birthday in the past)
+  // timestamps can't be in the future (like a birthday)
   const now = Math.floor(Date.now() / 1000);
-
-  // iat = when the token was issued
   if (typeof payload.iat !== "number" || !Number.isFinite(payload.iat) || payload.iat > now) {
     return jsonError(401, "INVALID_CLAIMS", "Token time is wrong");
   }
-
-  // auth_time = when the user last signed in
   if (
     typeof payload.auth_time !== "number" ||
     !Number.isFinite(payload.auth_time) ||
@@ -68,5 +70,24 @@ Deno.serve(async (req) => {
     return jsonError(403, "EMAIL_NOT_VERIFIED", "Verify your email first");
   }
 
-  return Response.json({ uid: payload.sub });
+  // auto-create profile if first login and fetch it
+  const { data: profile, error } = await db
+    .schema("api")
+    .rpc("m1_me", { actor: payload.sub });
+
+  if (error) {
+    return jsonError(500, "SERVER_ERROR", "Please try again later");
+  }
+
+  // block disabled accounts even if their firebase token is still valid
+  if (profile?.state !== "active") {
+    return jsonError(403, "ACCOUNT_DISABLED", "Your account is disabled");
+  }
+
+  return Response.json({
+    uid: payload.sub,
+    role: profile.role,
+    targeted_enabled: profile.targeted_enabled,
+    broadcast_enabled: profile.broadcast_enabled,
+  }, { headers: { "cache-control": "no-store" } });
 });
