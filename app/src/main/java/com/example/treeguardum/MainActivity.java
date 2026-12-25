@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.treeguardum.admin.AdminActivity;
 import com.example.treeguardum.auth.LoginActivity;
+import com.example.treeguardum.auth.ProfileActivity;
 import com.example.treeguardum.auth.VerifyEmailActivity;
 import com.example.treeguardum.core.ApiConfig;
 import com.example.treeguardum.core.ApiError;
@@ -79,6 +80,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ReportActivity.class)));
         findViewById(R.id.m2_history).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
+        findViewById(R.id.profileButton).setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
         DebugSessionControls.attach(this, debugContainer, this::refreshSession);
     }
 

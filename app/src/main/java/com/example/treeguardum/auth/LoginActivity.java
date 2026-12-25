@@ -52,6 +52,11 @@ public class LoginActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        forgotPasswordLink.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ResetPasswordActivity.class);
+            startActivity(intent);
+        });
+
         loginButton.setOnClickListener(v -> {
             errorText.setText("");
 
