@@ -11,6 +11,8 @@ import androidx.annotation.NonNull;
  * M1 will attach Firebase Auth via {@link AppContainer#setSessionProvider}.
  */
 public final class DebugSessionControls {
+    public static void restore(Context context, AppContainer container) {}
+
     private DebugSessionControls() {
     }
 

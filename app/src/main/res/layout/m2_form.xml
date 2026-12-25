@@ -1,0 +1,37 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/m2_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:textSize="28sp" android:textStyle="bold" android:textColor="?attr/colorPrimary" android:text="@string/m2_create" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/m2_form_help" android:layout_marginBottom="8dp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:textSize="19sp" android:textStyle="bold" android:textColor="?attr/colorPrimary" android:text="@string/m2_photo" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/m2_hint" android:layout_marginBottom="8dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:layout_width="0dp" android:layout_weight="1"  android:layout_height="wrap_content" android:id="@+id/m2_camera" android:minHeight="48dp" android:text="@string/m2_camera"  />
+        <Button android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:layout_height="wrap_content" android:id="@+id/m2_gallery" android:minHeight="48dp" android:text="@string/m2_gallery" style="@style/Widget.Material3.Button.OutlinedButton" />
+    </LinearLayout>
+    <ImageView android:id="@+id/m2_preview" android:layout_width="match_parent" android:layout_height="192dp" android:visibility="gone" android:contentDescription="@string/m2_preview" android:scaleType="fitCenter" />
+    <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_time" android:minHeight="48dp" android:text="@string/m2_time" style="@style/Widget.Material3.Button.OutlinedButton" />
+    <CheckBox android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_consent" android:text="@string/m2_consent" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:textSize="19sp" android:textStyle="bold" android:textColor="?attr/colorPrimary" android:text="@string/m2_pin" />
+    <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_gps" android:minHeight="48dp" android:text="@string/m2_gps" style="@style/Widget.Material3.Button.OutlinedButton" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/m2_loc" android:layout_marginBottom="8dp" />
+    <com.example.treeguardum.report.CampusView android:id="@+id/m2_map" android:layout_width="match_parent" android:layout_height="330dp" android:contentDescription="@string/m2_map" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/m2_credit" android:layout_marginBottom="8dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:layout_width="0dp" android:layout_weight="1"  android:layout_height="wrap_content" android:id="@+id/m2_zoom_in" android:minHeight="48dp" android:text="@string/m2_zoom_in" style="@style/Widget.Material3.Button.OutlinedButton" />
+        <Button android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:layout_height="wrap_content" android:id="@+id/m2_zoom_out" android:minHeight="48dp" android:text="@string/m2_zoom_out" style="@style/Widget.Material3.Button.OutlinedButton" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <EditText android:layout_width="0dp" android:layout_weight="1"  android:layout_height="wrap_content" android:id="@+id/m2_lat" android:hint="@string/m2_lat" android:inputType="numberDecimal|numberSigned" android:minHeight="52dp" android:textSize="15sp" />
+        <EditText android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:layout_height="wrap_content" android:id="@+id/m2_lng" android:hint="@string/m2_lng" android:inputType="numberDecimal|numberSigned" android:minHeight="52dp" android:textSize="15sp" />
+    </LinearLayout>
+    <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_edit" android:minHeight="48dp" android:text="@string/m2_edit" style="@style/Widget.Material3.Button.OutlinedButton" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_source" android:accessibilityLiveRegion="polite" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:textSize="19sp" android:textStyle="bold" android:textColor="?attr/colorPrimary" android:text="@string/m2_category" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/m2_manual" android:layout_marginBottom="8dp" />
+    <Spinner android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_category" android:minHeight="52dp" android:contentDescription="@string/m2_category" />
+    <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_notes" android:inputType="textMultiLine|textCapSentences" android:minLines="2" android:hint="@string/m2_notes" android:maxLength="300" />
+    <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_submit" android:minHeight="48dp" android:text="@string/m2_submit"  />
+    <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_back" android:minHeight="48dp" android:text="@string/m2_back" style="@style/Widget.Material3.Button.OutlinedButton" />
+  </LinearLayout>
+</ScrollView>

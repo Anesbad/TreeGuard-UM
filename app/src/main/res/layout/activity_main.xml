@@ -67,6 +67,16 @@
             android:textColor="?attr/colorError"
             android:visibility="gone" />
 
+        <LinearLayout android:id="@+id/m2_actions" android:orientation="vertical"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:visibility="gone">
+            <Button android:id="@+id/m2_create" android:text="@string/m2_create"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Button android:id="@+id/m2_history" android:text="@string/m2_history"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_open_admin"
             android:layout_width="match_parent"

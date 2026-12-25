@@ -189,6 +189,29 @@ public final class ApiClient {
         });
     }
 
+    /** Bind an upload to the verified owner even if the account changes during a retry. */
+    public <T> T postForOwner(String path, RequestBody body, String key, String owner,
+                              Class<T> type) throws ApiError {
+        HttpUrl me = buildUrl("/me", Collections.emptyMap());
+        HttpUrl target = buildUrl(path, Collections.emptyMap());
+        return executeWithAuthRetry(token -> {
+            Request who = new Request.Builder().url(me).header("Authorization","Bearer " + token).build();
+            SessionProfile profile = executeOnce(who, r -> decode(r, SessionProfile.class));
+            if (profile == null || !owner.equals(profile.uid)) throw ApiError.signedOut();
+            return new Request.Builder().url(target).post(body)
+                    .header("Authorization", "Bearer " + token)
+                    .header("Idempotency-Key", key).build();
+        }, r -> decode(r, type));
+    }
+
+    private <T> T decode(Response response, Class<T> type) throws IOException {
+        try {
+            T value = gson.fromJson(readBodyString(response), type);
+            if (value != null) return value;
+        } catch (JsonSyntaxException ignored) { }
+        throw new ApiError(502, "INVALID_RESPONSE", "Invalid server response.", null, 0, null);
+    }
+
     private <T> T executeWithAuthRetry(
             @NonNull RequestFactory factory,
             @NonNull ResponseParser<T> parser
@@ -329,7 +352,7 @@ public final class ApiClient {
 
     @FunctionalInterface
     private interface RequestFactory {
-        Request create(String token);
+        Request create(String token) throws ApiError;
     }
 
     @FunctionalInterface

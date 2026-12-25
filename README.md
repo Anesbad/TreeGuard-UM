@@ -1,6 +1,10 @@
 # TreeGuard UM
 
-WIA2007 Android starter for a Universiti Malaya campus tree hazard reporting prototype aligned with SDG target 13.1. This branch adds M6 Admin Triage with a local PostgreSQL/PostGIS demo. The account picker is debug-only. Firebase, live map, upload, notification delivery and the signed team build still require integration.
+WIA2007 Android starter for a Universiti Malaya campus tree hazard reporting prototype aligned with SDG target 13.1. This snapshot includes M2 hazard reporting and M6 Admin Triage with a shared local PostgreSQL/PostGIS fixture. The account picker is debug-only. Live authentication, storage, model, map integration, notification delivery and the signed team build still require integration.
+
+## Review M2
+
+See [M2 setup and tests in Chinese](M2-Guide.md) and [M2 integration notes](docs/M2.md). The same commands below start both modules. Choose **Use fixture Reporter** then **Report a hazard**. Check **My reports** for sync and moderation status.
 
 ## Review M6
 

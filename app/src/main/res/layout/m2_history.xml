@@ -1,0 +1,12 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/m2_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:textSize="28sp" android:textStyle="bold" android:textColor="?attr/colorPrimary" android:text="@string/m2_history" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <Button android:layout_width="0dp" android:layout_weight="1"  android:layout_height="wrap_content" android:id="@+id/m2_refresh" android:minHeight="48dp" android:text="@string/m2_refresh"  />
+        <Button android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="6dp" android:layout_height="wrap_content" android:id="@+id/m2_back" android:minHeight="48dp" android:text="@string/m2_back" style="@style/Widget.Material3.Button.OutlinedButton" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_message" android:accessibilityLiveRegion="polite" android:paddingVertical="12dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_list" android:orientation="vertical" />
+  </LinearLayout>
+</ScrollView>
