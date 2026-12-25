@@ -1,0 +1,16 @@
+title,source,expected,prediction,score,suggested,sha256
+"File:Leaning tree, Culverley Bottom, New Forest - geograph.org.uk - 711399.jpg",https://commons.wikimedia.org/?curid=13381533,leaning_tree,fallen_tree,0.493096,False,838295e5fae9f16077e447b111ef0c3afbea8f4f348e5b9d80a5c5cabcc4905e
+"File:Leaning tree, Holtridge - geograph.org.uk - 190321.jpg",https://commons.wikimedia.org/?curid=9305046,leaning_tree,leaning_tree,0.630086,False,87f418324da605c077075af54a911f38c97403effdae89668e43c7706b6f6f36
+"File:Leaning tree, Hurricane Hermine, Valdosta, Georgia.jpg",https://commons.wikimedia.org/?curid=51069554,leaning_tree,other,0.619562,False,1d7cd5ccb44a4d6fe80eb18c42eb66949f4c6ea5b6f73214d335e2ae11cc01d8
+"File:Broken branch, Hundred Acres - geograph.org.uk - 551953.jpg",https://commons.wikimedia.org/?curid=13083271,broken_branch,fallen_tree,0.376129,False,4ab1ae0d89aa07424ddc41296f53bf09a22e2d93e9c2401248adcbf791832ae5
+"File:Broken branch, Irishtown, Omagh - geograph.org.uk - 5122427.jpg",https://commons.wikimedia.org/?curid=134439070,broken_branch,blocked_road,0.692662,False,54335fe3d8531797c7912e0f3a11e8fc6f01a5c306b6c1527b39ad867674e67d
+"File:Broken branch, Lisky Glebe - geograph.org.uk - 7227577.jpg",https://commons.wikimedia.org/?curid=158009688,broken_branch,blocked_road,0.500484,False,49b553965416646ac8a61fd3cba06b2a0242856c33a33269e0467776199f14ba
+"File:Fallen tree, 2021-09-15, Bird Park.jpg",https://commons.wikimedia.org/?curid=110092312,fallen_tree,fallen_tree,0.714564,True,9bb429bc7e491d53e2b83265b58aaab8f5396863ee3372f3d6941e9baaf611fd
+"File:Fallen tree, Arigna valley - geograph.org.uk - 1587973.jpg",https://commons.wikimedia.org/?curid=14337300,fallen_tree,fallen_tree,0.654964,False,5d91574727850cc579df9a581bee8e44b81caed08f2368c84eb196402b7185aa
+"File:Fallen tree, Ashfields - geograph.org.uk - 8286712.jpg",https://commons.wikimedia.org/?curid=191327133,fallen_tree,fallen_tree,0.410025,False,736f9a0316e7a0e355037cf19f36e52d3d480236cddf128d5c375b4e22ab495c
+File:Tree blocking Fitzgerald Street in Millner following Cyclone Helen.jpg,https://commons.wikimedia.org/?curid=8532867,blocked_road,blocked_road,0.914898,True,f297ecfc700c11deb26c89c6e2f7d241ec8286ad448dc97dc6a2a07faaff5fe9
+File:Fallen tree blocking A36 - geograph.org.uk - 3794373.jpg,https://commons.wikimedia.org/?curid=122948883,blocked_road,blocked_road,0.915288,True,aa51e17fe837a05debb0449c627c53d8c8423a1470da70f0c42fffa334d2ff4d
+File:Fallen tree blocking forest road on Main Rig near Mollin - geograph.org.uk - 4058392.jpg,https://commons.wikimedia.org/?curid=126032176,blocked_road,blocked_road,0.90629,True,4a6e4dd85030a8f36da63d4e9bc2dff44fe41b66c95bc04e562b05cfc1df2bc1
+"File:Park bench, Avenida da Liberdade, Lisbon, Portugal julesvernex2.jpg",https://commons.wikimedia.org/?curid=151381817,other,other,0.520252,False,cdbcab766f73388fa0a643f716d6349ce8cbac2f738f9d045895feec03b33dab
+"File:Park bench, Churchfields Recreation Ground - geograph.org.uk - 1165139.jpg",https://commons.wikimedia.org/?curid=13880538,other,other,0.558605,False,2351e4ceee9f9f5b40a3dab2d89b6a4cd8b4c20ba2d4c0d5bff69452cc1bb47a
+File:Sunny parkland - geograph.org.uk - 2015563.jpg,https://commons.wikimedia.org/?curid=105445424,other,other,0.569002,False,f51d0b02fc41f56772aed0adb50df87a1fe125f889c5e647540e66110fc250bb

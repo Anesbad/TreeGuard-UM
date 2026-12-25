@@ -1,0 +1,7 @@
+<resources>
+    <string name="m3_loading">Analysing on device… You can choose manually now.</string>
+    <string name="m3_accept">Use suggestion</string>
+    <string name="m3_result">AI suggestion · %1$s\nMatch score %2$.1f%% · Check the category before submitting.</string>
+    <string name="m3_low">Uncertain match · %1$s (%2$.1f%%)\nPlease choose a category manually.</string>
+    <string name="m3_unavailable">Photo analysis unavailable. Choose a category manually.</string>
+</resources>
