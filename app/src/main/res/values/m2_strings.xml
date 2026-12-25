@@ -1,0 +1,29 @@
+<resources>
+    <string name="m2_create">Report a hazard</string>
+    <string name="m2_history">My reports</string>
+    <string name="m2_camera">Take photo</string>
+    <string name="m2_gallery">Choose photo</string>
+    <string name="m2_preview">Photo to be shared</string>
+    <string name="m2_consent">I agree to display this photo in TreeGuard. I checked for faces, licence plates and personal details.</string>
+    <string name="m2_time">Confirm capture time</string>
+    <string name="m2_gps">Use my location</string>
+    <string name="m2_loc">Tap or drag inside the campus boundary, or enter coordinates below.</string>
+    <string name="m2_map">UM main campus. Tap to move the pin or type coordinates below.</string>
+    <string name="m2_lat">Latitude</string>
+    <string name="m2_lng">Longitude</string>
+    <string name="m2_category">3   Hazard type</string>
+    <string name="m2_notes">Private note (optional, 300 characters)</string>
+    <string name="m2_photo">1   Photo and time</string>
+    <string name="m2_pin">2   Location</string>
+    <string name="m2_submit">Submit report</string>
+    <string name="m2_refresh">Refresh</string>
+    <string name="m2_back">Back</string>
+    <string name="m2_credit">© OpenStreetMap contributors · ODbL 1.0</string>
+    <string name="m2_hint">Use a recent photo. Retake it if it contains personal information.</string>
+    <string name="m2_zoom_in">Zoom in</string>
+    <string name="m2_zoom_out">Zoom out</string>
+    <string name="m2_edit">Use coordinates</string>
+    <string name="m2_no_reports">No reports on this device. Refresh to check your account.</string>
+    <string name="m2_manual">Choose the category that best matches the photo.</string>
+    <string name="m2_form_help">While offline, your report stays on this device until it can sync.</string>
+</resources>

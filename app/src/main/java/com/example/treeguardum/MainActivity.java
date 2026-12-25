@@ -1,6 +1,7 @@
 package com.example.treeguardum;
 
 import android.content.Intent;
+import com.example.treeguardum.report.*;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -54,6 +55,10 @@ public class MainActivity extends AppCompatActivity {
         adminButton.setOnClickListener(v ->
                 startActivity(new Intent(this, AdminActivity.class)));
 
+        findViewById(R.id.m2_create).setOnClickListener(v ->
+                startActivity(new Intent(this, ReportActivity.class)));
+        findViewById(R.id.m2_history).setOnClickListener(v ->
+                startActivity(new Intent(this, HistoryActivity.class)));
         DebugSessionControls.attach(this, debugContainer, this::refreshSession);
     }
 
@@ -65,7 +70,19 @@ public class MainActivity extends AppCompatActivity {
 
     private void refreshSession() {
         int run = ++generation;
-        container.setCurrentProfile(null);
+        findViewById(R.id.m2_actions).setVisibility(View.GONE);
+        String cached = getSharedPreferences("m2_session",0).getString("uid",null);
+        if (!container.getSessionProvider().isSignedIn()) {
+            getSharedPreferences("m2_session",0).edit().clear().apply();
+            cached = null;
+        }
+        String localUid = container.getSessionProvider().cachedUid();
+        if (cached != null && cached.equals(localUid)) {
+            SessionProfile local = new SessionProfile();
+            local.uid = cached;
+            container.setCurrentProfile(local);
+            findViewById(R.id.m2_actions).setVisibility(View.VISIBLE);
+        } else container.setCurrentProfile(null);
         errorView.setVisibility(View.GONE);
         adminButton.setVisibility(View.GONE);
 
@@ -87,6 +104,9 @@ public class MainActivity extends AppCompatActivity {
                     }
                     progressBar.setVisibility(View.GONE);
                     container.setCurrentProfile(profile);
+                    getSharedPreferences("m2_session",0).edit().putString("uid",profile.uid).apply();
+                    findViewById(R.id.m2_actions).setVisibility(View.VISIBLE);
+                    ReportWorker.recover(this);
                     String role = profile.displayRole() != null ? profile.displayRole() : "Unknown";
                     sessionStatusView.setText(getString(R.string.session_signed_in, role));
                     adminButton.setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);
@@ -97,6 +117,11 @@ public class MainActivity extends AppCompatActivity {
                         return;
                     }
                     progressBar.setVisibility(View.GONE);
+                    if (error.isUnauthorized() || error.isForbidden()) {
+                        container.setCurrentProfile(null);
+                        findViewById(R.id.m2_actions).setVisibility(View.GONE);
+                        getSharedPreferences("m2_session",0).edit().clear().apply();
+                    }
                     sessionStatusView.setText(R.string.session_unavailable);
                     errorView.setText(error.getMessage());
                     errorView.setVisibility(View.VISIBLE);

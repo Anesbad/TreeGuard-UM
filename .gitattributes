@@ -1,2 +1,3 @@
 * text=auto eol=lf
 /gradlew.bat text eol=crlf
+/Run-M2.cmd text eol=crlf

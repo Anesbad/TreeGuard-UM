@@ -108,6 +108,8 @@ public final class AppContainer {
             return d == null ? null : d.refreshAccessToken();
         }
 
+        @Override public String cachedUid() { AuthSessionProvider d=delegate; return d==null ? null : d.cachedUid(); }
+
         @Override
         public void clearSession() {
             AuthSessionProvider d = delegate;

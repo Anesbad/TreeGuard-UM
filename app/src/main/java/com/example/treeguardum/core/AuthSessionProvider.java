@@ -32,6 +32,8 @@ public interface AuthSessionProvider {
     default void clearSession() {
     }
 
+    default String cachedUid() { return null; }
+
     default boolean isSignedIn() {
         String token = getAccessToken();
         return token != null && !token.trim().isEmpty();
