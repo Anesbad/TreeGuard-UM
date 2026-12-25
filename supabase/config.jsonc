@@ -503,6 +503,12 @@
     }
   },
   "functions": {
+    "treeguard": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/treeguard/deno.json",
+      "entrypoint": "./functions/treeguard/index.ts"
+    }
 
   }
 }
