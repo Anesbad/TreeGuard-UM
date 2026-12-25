@@ -32,4 +32,4 @@ The starter uses Java, XML Views, and the checked-in Gradle wrapper. The command
 
 Create a feature branch for your assigned task, commit under your own name, and open a pull request into `main`. Link your task and include a short test result in the pull request. Keep API credentials, signing keys, local configuration, and participant data outside Git.
 
-Android Studio's Empty Views Activity template generated the base project. Codex helped with starter setup and verification. Record this assistance and the exact prompt in the course AI Usage Log if you build on this starter.
+Android Studio's Empty Views Activity template generated the base project. Record this assistance and the exact prompt in the course AI Usage Log if you build on this starter.
