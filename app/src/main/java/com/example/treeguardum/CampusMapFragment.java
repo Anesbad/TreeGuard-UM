@@ -78,7 +78,7 @@ public final class CampusMapFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
 
-        mapView = view.findViewById(org.maplibre.android.R.id.mapView);
+        mapView = view.findViewById(com.example.treeguardum.R.id.mapView);
         tvStatusBanner = view.findViewById(android.R.id.text1);
 
         if (mapView != null) {
@@ -165,8 +165,8 @@ public final class CampusMapFragment extends Fragment {
                     ZoneState.fromApi(hit.getStringProperty("state")),
                     point.getLatitude(),
                     point.getLongitude(),
-                    hit.hasNumberProperty("radius_m") ? hit.getNumberProperty("radius_m").intValue() : 35,
-                    hit.hasNumberProperty("visible_count") ? hit.getNumberProperty("visible_count").intValue() : 1,
+                    hit.hasNonNullValueForProperty("radius_m") ? hit.getNumberProperty("radius_m").intValue() : 35,
+                    hit.hasNonNullValueForProperty("visible_count") ? hit.getNumberProperty("visible_count").intValue() : 1,
                     hit.getStringProperty("updated_at"),
                     Collections.emptyList()
             );

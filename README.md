@@ -1,6 +1,6 @@
 # TreeGuard UM
 
-WIA2007 Android starter for a Universiti Malaya campus tree hazard reporting prototype aligned with SDG target 13.1. This snapshot includes M2 hazard reporting and M6 Admin Triage with a shared local PostgreSQL/PostGIS fixture. The account picker is debug-only. Live authentication, storage, model, map integration, notification delivery and the signed team build still require integration.
+WIA2007 Android starter for a Universiti Malaya campus tree hazard reporting prototype aligned with SDG target 13.1. This snapshot includes M2 hazard reporting, [M3 offline photo categorisation](docs/M3.md) and M6 Admin Triage with a shared local PostgreSQL/PostGIS fixture. The account picker is debug-only. Live authentication, storage, map integration, notification delivery and the signed team build still require integration.
 
 ## Review M2
 
