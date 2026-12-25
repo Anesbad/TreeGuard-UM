@@ -51,10 +51,10 @@ public final class MapApiClient {
                 .addQueryParameter("limit", "100");
 
         if (bbox != null) {
-            builder.addQueryParameter("minLng", String.valueOf(bbox.getLongitudeWest()));
-            builder.addQueryParameter("minLat", String.valueOf(bbox.getLatitudeSouth()));
-            builder.addQueryParameter("maxLng", String.valueOf(bbox.getLongitudeEast()));
-            builder.addQueryParameter("maxLat", String.valueOf(bbox.getLatitudeNorth()));
+            builder.addQueryParameter("minLng", String.valueOf(bbox.longitudeWest));
+            builder.addQueryParameter("minLat", String.valueOf(bbox.latitudeSouth));
+            builder.addQueryParameter("maxLng", String.valueOf(bbox.longitudeEast));
+            builder.addQueryParameter("maxLat", String.valueOf(bbox.latitudeNorth));
         }
 
         Request request = new Request.Builder().url(builder.build()).get().build();
