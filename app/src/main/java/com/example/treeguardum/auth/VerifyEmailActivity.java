@@ -43,7 +43,7 @@ public class VerifyEmailActivity extends AppCompatActivity {
 
         changeEmailButton.setOnClickListener(v -> {
             mAuth.signOut();
-            Intent intent = new Intent(this, RegisterActivity.class);
+            Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
             finish();
         });

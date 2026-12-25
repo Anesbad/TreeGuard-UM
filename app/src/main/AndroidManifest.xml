@@ -4,7 +4,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
@@ -35,7 +34,6 @@
         <activity
             android:name=".admin.AdminReviewActivity"
             android:exported="false" />
-
         <activity
             android:name=".auth.RegisterActivity"
             android:exported="false"
@@ -44,14 +42,28 @@
             android:name=".auth.VerifyEmailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".report.ReportActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".report.HistoryActivity"
+            android:exported="false" />
 
-        <activity android:name=".report.ReportActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".report.HistoryActivity" android:exported="false" />
-        <provider android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.m2.files" android:exported="false" android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/m2_files" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.m2.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/m2_files" />
         </provider>
 
+        <activity
+            android:name=".auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

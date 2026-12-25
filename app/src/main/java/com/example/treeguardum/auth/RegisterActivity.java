@@ -29,6 +29,7 @@ public class RegisterActivity extends AppCompatActivity {
     private EditText confirmPasswordInput;
     private Button registerButton;
     private TextView errorText;
+    private TextView loginLink;
     private FirebaseAuth mAuth;
 
     @Override
@@ -48,7 +49,12 @@ public class RegisterActivity extends AppCompatActivity {
         confirmPasswordInput = findViewById(R.id.confirmPasswordInput);
         registerButton = findViewById(R.id.registerButton);
         errorText = findViewById(R.id.errorText);
+        loginLink = findViewById(R.id.loginLink);
         mAuth = FirebaseAuth.getInstance();
+
+        loginLink.setOnClickListener(v -> {
+            finish();
+        });
 
         registerButton.setOnClickListener(v -> {
             errorText.setText("");
