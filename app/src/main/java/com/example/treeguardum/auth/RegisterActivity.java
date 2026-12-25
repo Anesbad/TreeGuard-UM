@@ -1,5 +1,6 @@
 package com.example.treeguardum.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.widget.Button;
@@ -13,7 +14,12 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.treeguardum.R;
+import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -66,6 +72,36 @@ public class RegisterActivity extends AppCompatActivity {
                 errorText.setText("The passwords do not match");
                 return;
             }
+
+            registerButton.setEnabled(false);
+            mAuth.createUserWithEmailAndPassword(email, password)
+                    .addOnCompleteListener(this, task -> {
+                        registerButton.setEnabled(true);
+
+                        if (task.isSuccessful()) {
+                            FirebaseUser user = mAuth.getCurrentUser();
+                            UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
+                                    .setDisplayName(name)
+                                    .build();
+                            user.updateProfile(profileUpdates);
+                            user.sendEmailVerification();
+                            Intent intent = new Intent(this, VerifyEmailActivity.class);
+                            startActivity(intent);
+                            finish();
+                        } else {
+                            Exception error = task.getException();
+
+                            if (error instanceof FirebaseAuthUserCollisionException) {
+                                errorText.setText("This email already has an account");
+                            } else if (error instanceof FirebaseAuthWeakPasswordException) {
+                                errorText.setText("The password is too weak. Use at least 6 characters");
+                            } else if (error instanceof FirebaseNetworkException) {
+                                errorText.setText("No internet. Check your connection and try again");
+                            } else {
+                                errorText.setText("Something went wrong. Please try again");
+                            }
+                        }
+                    });
         });
     }
 }
