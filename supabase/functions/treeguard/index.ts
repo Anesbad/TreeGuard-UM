@@ -21,8 +21,11 @@ function jsonError(status: number, code: string, message: string) {
 Deno.serve(async (req) => {
   const url = new URL(req.url);
 
-  // only support GET /v1/me for now
-  if (req.method !== "GET" || !url.pathname.endsWith("/v1/me")) {
+  // support GET /v1/me and PUT /v1/admin/users/{id}/role
+  const isMe = req.method === "GET" && url.pathname.endsWith("/v1/me");
+  const roleMatch = url.pathname.match(/\/v1\/admin\/users\/([^/]+)\/role$/);
+  const isSetRole = req.method === "PUT" && roleMatch !== null;
+  if (!isMe && !isSetRole) {
     return jsonError(404, "NOT_FOUND", "Not found");
   }
 
@@ -82,6 +85,46 @@ Deno.serve(async (req) => {
   // block disabled accounts even if their firebase token is still valid
   if (profile?.state !== "active") {
     return jsonError(403, "ACCOUNT_DISABLED", "Your account is disabled");
+  }
+
+  if (isSetRole) {
+    if (profile?.role !== "admin") {
+      return jsonError(403, "ADMIN_REQUIRED", "Admin access required");
+    }
+
+    if (now - Number(payload.auth_time) > 300) {
+      return jsonError(401, "RECENT_SIGN_IN_REQUIRED", "Please sign in again");
+    }
+
+    const body = await req.json().catch(() => null);
+    const newRole = body?.role;
+    if (newRole !== "admin" && newRole !== "reporter") {
+      return jsonError(400, "INVALID_ROLE", "Role must be admin or reporter");
+    }
+
+    const { data: changed, error: roleError } = await db
+      .schema("api")
+      .rpc("m1_set_role", {
+        actor: payload.sub,
+        target: roleMatch![1],
+        new_role: newRole,
+      });
+
+    if (roleError) {
+      const msg = roleError.message;
+      if (msg === "ADMIN_REQUIRED") {
+        return jsonError(403, "ADMIN_REQUIRED", "Admin access required");
+      }
+      if (msg === "USER_NOT_FOUND") {
+        return jsonError(404, "USER_NOT_FOUND", "User not found");
+      }
+      if (msg === "LAST_ADMIN") {
+        return jsonError(409, "LAST_ADMIN", "Cannot remove the last active admin");
+      }
+      return jsonError(500, "SERVER_ERROR", "Please try again later");
+    }
+
+    return Response.json(changed, { headers: { "cache-control": "no-store" } });
   }
 
   return Response.json({
