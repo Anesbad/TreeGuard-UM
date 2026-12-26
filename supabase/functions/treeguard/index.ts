@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const path = url.pathname.slice(url.pathname.lastIndexOf("/v1/") + 3);
 
-      // decide which request this is
+  // decide which request this is
   const isMe = req.method === "GET" && url.pathname.endsWith("/v1/me");
   const roleMatch = url.pathname.match(/\/v1\/admin\/users\/([^/]+)\/role$/);
   const isSetRole = req.method === "PUT" && roleMatch !== null;
@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
       return jsonError(403, "ADMIN_REQUIRED", "Admin access required");
     }
 
-    if (now - Number(payload.auth_time) > 300) {
+    if (now - Number(payload.auth_time) > 600) {
       return jsonError(401, "RECENT_SIGN_IN_REQUIRED", "Please sign in again");
     }
 
@@ -130,6 +130,9 @@ Deno.serve(async (req) => {
       }
       if (msg === "USER_NOT_FOUND") {
         return jsonError(404, "USER_NOT_FOUND", "User not found");
+      }
+      if (msg === "TARGET_DISABLED") {
+        return jsonError(409, "TARGET_DISABLED", "This account is disabled");
       }
       if (msg === "LAST_ADMIN") {
         return jsonError(409, "LAST_ADMIN", "Cannot remove the last active admin");
