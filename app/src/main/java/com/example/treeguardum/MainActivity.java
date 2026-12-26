@@ -15,11 +15,18 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.treeguardum.admin.AdminActivity;
+import com.example.treeguardum.auth.ChangeRolesActivity;
+import com.example.treeguardum.auth.LoginActivity;
+import com.example.treeguardum.auth.ProfileActivity;
+import com.example.treeguardum.auth.VerifyEmailActivity;
+import com.example.treeguardum.core.ApiConfig;
 import com.example.treeguardum.core.ApiError;
 import com.example.treeguardum.core.AppContainer;
 import com.example.treeguardum.core.DebugSessionControls;
 import com.example.treeguardum.core.SessionProfile;
 import com.google.android.material.button.MaterialButton;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -42,7 +49,22 @@ public class MainActivity extends AppCompatActivity {
         });
 
         container = AppContainer.getInstance();
-        if (!container.getSessionProvider().isSignedIn()) {
+        if (!"http://127.0.0.1:8786/v1".equals(ApiConfig.baseUrl())) {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                Intent intent = new Intent(this, LoginActivity.class);
+                startActivity(intent);
+                finish();
+                return;
+            }
+            if (!user.isEmailVerified()) {
+                Intent intent = new Intent(this, VerifyEmailActivity.class);
+                startActivity(intent);
+                finish();
+                return;
+            }
+            user.getIdToken(false).addOnCompleteListener(this, task -> refreshSession());
+        } else if (!container.getSessionProvider().isSignedIn()) {
             DebugSessionControls.installSessionProvider(container);
         }
 
@@ -59,12 +81,20 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ReportActivity.class)));
         findViewById(R.id.m2_history).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
+        findViewById(R.id.profileButton).setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
+        findViewById(R.id.changeRolesButton).setOnClickListener(v ->
+                startActivity(new Intent(this, ChangeRolesActivity.class)));
         DebugSessionControls.attach(this, debugContainer, this::refreshSession);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (container.getSessionProvider().cachedUid() != null
+                && !container.getSessionProvider().isSignedIn()) {
+            return;
+        }
         refreshSession();
     }
 
@@ -85,6 +115,7 @@ public class MainActivity extends AppCompatActivity {
         } else container.setCurrentProfile(null);
         errorView.setVisibility(View.GONE);
         adminButton.setVisibility(View.GONE);
+        findViewById(R.id.changeRolesButton).setVisibility(View.GONE);
 
         if (!container.getSessionProvider().isSignedIn()) {
             container.setCurrentProfile(null);
@@ -110,6 +141,7 @@ public class MainActivity extends AppCompatActivity {
                     String role = profile.displayRole() != null ? profile.displayRole() : "Unknown";
                     sessionStatusView.setText(getString(R.string.session_signed_in, role));
                     adminButton.setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);
+                    findViewById(R.id.changeRolesButton).setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);
                 });
             } catch (ApiError error) {
                 container.getMainHandler().post(() -> {

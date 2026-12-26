@@ -188,6 +188,17 @@ public final class ApiClient {
             }
         });
     }
+    @NonNull
+    public <T> T putJson(String path, Object payload, Class<T> type) throws ApiError {
+        HttpUrl url = buildUrl(path, Collections.emptyMap());
+        String encoded = gson.toJson(payload);
+        return executeWithAuthRetry(token -> new Request.Builder()
+                .url(url)
+                .put(RequestBody.create(encoded, JSON_MEDIA_TYPE))
+                .header("Accept", "application/json")
+                .header("Authorization", "Bearer " + token)
+                .build(), response -> decode(response, type));
+    }
 
     /** Bind an upload to the verified owner even if the account changes during a retry. */
     public <T> T postForOwner(String path, RequestBody body, String key, String owner,
