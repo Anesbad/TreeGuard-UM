@@ -15,6 +15,10 @@ import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.FileProvider;
 import com.example.treeguardum.R;
+import com.example.treeguardum.classification.PhotoClassifier;
+import com.example.treeguardum.classification.Prediction;
+import android.view.View;
+import java.util.concurrent.Future;
 import java.io.*;
 import java.text.DateFormat;
 import java.util.*;
@@ -23,6 +27,10 @@ public final class ReportActivity extends ReportScreen {
     private CampusView campus;
     private EditText latitude,longitude,note;
     private Spinner types;
+    private TextView analysis;
+    private Button accept;
+    private Prediction prediction;
+    private Future<?> inference;
     private CheckBox consent;
     private ImageView preview;
     private TextView location;
@@ -71,6 +79,12 @@ public final class ReportActivity extends ReportScreen {
         ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,options);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         types.setAdapter(adapter);
+        analysis=findViewById(R.id.m3_status);
+        accept=findViewById(R.id.m3_accept);
+        accept.setOnClickListener(v->{
+            if(!busy && prediction!=null && prediction.reason==null)
+                types.setSelection(Arrays.asList(ReportData.TYPES).indexOf(prediction.category)+1);
+        });
         manager=(LocationManager)getSystemService(LOCATION_SERVICE);
         findViewById(R.id.m2_camera).setOnClickListener(v->takePhoto());
         findViewById(R.id.m2_gallery).setOnClickListener(v->{
@@ -91,6 +105,10 @@ public final class ReportActivity extends ReportScreen {
             cameraTime=state.getLong("cameraTime");
             if(state.containsKey("preview")){
                 image=new File(state.getString("preview"));captured=state.getLong("time");showPhoto();
+                if(image!=null){
+                    prediction=ReportData.JSON.fromJson(state.getString("m3"),Prediction.class);
+                    if(prediction==null)analysePhoto(); else showPrediction();
+                }
             }
             if(state.containsKey("source"))select(state.getDouble("lat"),state.getDouble("lng"),
                     state.getString("source"),state.containsKey("accuracy")?state.getDouble("accuracy"):null);
@@ -111,12 +129,14 @@ public final class ReportActivity extends ReportScreen {
                 File f=ReportWorker.photo(this,old.id);
                 if(f.isFile() && ReportData.fresh(old.captured,System.currentTimeMillis())){
                     image=f;captured=old.captured;showPhoto();
+                    analysePhoto();
                 }else say("Choose a fresh photo and check current conditions.");
             });
         });
     }
 
     private void setBusy(boolean value){
+        accept.setEnabled(!value);
         busy=value;submit.setEnabled(!value);
         findViewById(R.id.m2_camera).setEnabled(!value);
         findViewById(R.id.m2_gallery).setEnabled(!value);
@@ -144,6 +164,8 @@ public final class ReportActivity extends ReportScreen {
                     clearPreview();
                     image=clean;captured=cameraFile==null?0:cameraTime;
                     consent.setChecked(false);showPhoto();setBusy(false);
+                    types.setSelection(0);
+                    analysePhoto();
                     if(cameraFile==null)chooseTime();
                 });
             }catch(IOException|RuntimeException e){
@@ -151,6 +173,33 @@ public final class ReportActivity extends ReportScreen {
             }finally{if(cameraFile!=null)cameraFile.delete();}
         });
     }
+    private void analysePhoto(){
+        if(inference!=null)inference.cancel(false);
+        prediction=null;
+        accept.setVisibility(View.GONE);
+        analysis.setText(R.string.m3_loading);
+        File photo=image;
+        inference=app.getIoExecutor().submit(()->{
+            Prediction result=PhotoClassifier.classify(getApplicationContext(),photo);
+            runOnUiThread(()->{
+                if(!active() || photo!=image)return;
+                prediction=result;
+                showPrediction();
+            });
+        });
+    }
+
+    private void showPrediction(){
+        if(prediction.category==null){
+            analysis.setText(R.string.m3_unavailable);
+            return;
+        }
+        boolean confident=prediction.reason==null;
+        analysis.setText(getString(confident?R.string.m3_result:R.string.m3_low,
+                ReportData.label(prediction.category),100*prediction.score));
+        accept.setVisibility(confident?View.VISIBLE:View.GONE);
+    }
+
     private void clearPreview(){if(image!=null && image.getParentFile().equals(getCacheDir()))image.delete();}
     private void showPhoto(){
         if(image==null||!image.isFile()){image=null;consent.setChecked(false);return;}
@@ -230,7 +279,7 @@ public final class ReportActivity extends ReportScreen {
         d.lat=lat;d.lng=lng;d.location_source=source;d.accuracy_m=accuracy;
         d.captured_at=ReportData.utc(captured);
         d.category=ReportData.TYPES[types.getSelectedItemPosition()-1];
-        d.fallback_reason="model_unavailable";
+        (prediction==null?Prediction.manual("analysis_pending"):prediction).applyTo(d);
         d.photo_share_consent_version="m2-v1";
         String memo=note.getText().toString().trim();
         d.note=memo.isEmpty()?null:memo;
@@ -268,9 +317,14 @@ public final class ReportActivity extends ReportScreen {
         super.onSaveInstanceState(b);
         if(raw!=null)b.putString("raw",raw.getPath());
         if(image!=null)b.putString("preview",image.getPath());
+        if(prediction!=null)b.putString("m3",ReportData.JSON.toJson(prediction));
         b.putLong("cameraTime",cameraTime);b.putLong("time",captured);
         if(source!=null){b.putString("source",source);b.putDouble("lat",lat);b.putDouble("lng",lng);}
         if(accuracy!=null)b.putDouble("accuracy",accuracy);
     }
-    @Override protected void onDestroy(){if(isFinishing()&&!busy)clearPreview();super.onDestroy();}
+    @Override protected void onDestroy(){
+        if(inference!=null)inference.cancel(false);
+        if(isFinishing()&&!busy)clearPreview();
+        super.onDestroy();
+    }
 }

@@ -46,6 +46,8 @@ android {
 }
 
 dependencies {
+    implementation("org.maplibre.gl:android-sdk:11.13.1")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation("androidx.room:room-runtime:2.7.2")
     annotationProcessor("androidx.room:room-compiler:2.7.2")
     implementation("androidx.work:work-runtime:2.10.2")

@@ -28,7 +28,10 @@
     <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_edit" android:minHeight="48dp" android:text="@string/m2_edit" style="@style/Widget.Material3.Button.OutlinedButton" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_source" android:accessibilityLiveRegion="polite" />
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_marginBottom="8dp" android:textSize="19sp" android:textStyle="bold" android:textColor="?attr/colorPrimary" android:text="@string/m2_category" />
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/m2_manual" android:layout_marginBottom="8dp" />
+    <TextView android:id="@+id/m3_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite" android:text="@string/m2_manual" android:layout_marginBottom="8dp" />
+    <Button android:id="@+id/m3_accept" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:visibility="gone" android:text="@string/m3_accept" />
     <Spinner android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_category" android:minHeight="52dp" android:contentDescription="@string/m2_category" />
     <EditText android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_notes" android:inputType="textMultiLine|textCapSentences" android:minLines="2" android:hint="@string/m2_notes" android:maxLength="300" />
     <Button android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m2_submit" android:minHeight="48dp" android:text="@string/m2_submit"  />
