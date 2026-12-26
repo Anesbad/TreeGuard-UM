@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
+import { handleAdmin } from "../_shared/admin.ts";
+import { m2Routes } from "../_shared/m2-gateway.ts";
 
 const PROJECT_ID = "treeguard-um";
 const JWKS = createRemoteJWKSet(
@@ -18,14 +20,25 @@ function jsonError(status: number, code: string, message: string) {
   );
 }
 
+async function callSql(name: string, args: Record<string, unknown>) {
+  const { data, error } = await db.schema("api").rpc(name, args);
+  if (error) {
+    throw error;
+  }
+  return data;
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
+  const path = url.pathname.slice(url.pathname.lastIndexOf("/v1/") + 3);
 
-  // support GET /v1/me and PUT /v1/admin/users/{id}/role
+      // decide which request this is
   const isMe = req.method === "GET" && url.pathname.endsWith("/v1/me");
   const roleMatch = url.pathname.match(/\/v1\/admin\/users\/([^/]+)\/role$/);
   const isSetRole = req.method === "PUT" && roleMatch !== null;
-  if (!isMe && !isSetRole) {
+  const isReports = path.startsWith("/reports");
+  const isAdmin = path.startsWith("/admin/");
+  if (!isMe && !isSetRole && !isReports && !isAdmin) {
     return jsonError(404, "NOT_FOUND", "Not found");
   }
 
@@ -125,6 +138,31 @@ Deno.serve(async (req) => {
     }
 
     return Response.json(changed, { headers: { "cache-control": "no-store" } });
+  }
+
+  if (isReports) {
+    const answer = await m2Routes(
+      req,
+      path,
+      payload.sub,
+      db,
+      "report-photos",
+      new URL(Deno.env.get("SUPABASE_URL")!).origin,
+    );
+    if (answer) {
+      return answer;
+    }
+  }
+
+  if (isAdmin) {
+    const answer = await handleAdmin(req, path, payload.sub, callSql);
+    if (answer) {
+      return answer;
+    }
+  }
+
+  if (!isMe) {
+    return jsonError(404, "NOT_FOUND", "Not found");
   }
 
   return Response.json({
