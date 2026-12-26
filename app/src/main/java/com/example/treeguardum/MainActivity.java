@@ -15,6 +15,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.treeguardum.admin.AdminActivity;
+import com.example.treeguardum.auth.ChangeRolesActivity;
 import com.example.treeguardum.auth.LoginActivity;
 import com.example.treeguardum.auth.ProfileActivity;
 import com.example.treeguardum.auth.VerifyEmailActivity;
@@ -82,6 +83,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, HistoryActivity.class)));
         findViewById(R.id.profileButton).setOnClickListener(v ->
                 startActivity(new Intent(this, ProfileActivity.class)));
+        findViewById(R.id.changeRolesButton).setOnClickListener(v ->
+                startActivity(new Intent(this, ChangeRolesActivity.class)));
         DebugSessionControls.attach(this, debugContainer, this::refreshSession);
     }
 
@@ -112,6 +115,7 @@ public class MainActivity extends AppCompatActivity {
         } else container.setCurrentProfile(null);
         errorView.setVisibility(View.GONE);
         adminButton.setVisibility(View.GONE);
+        findViewById(R.id.changeRolesButton).setVisibility(View.GONE);
 
         if (!container.getSessionProvider().isSignedIn()) {
             container.setCurrentProfile(null);
@@ -137,6 +141,7 @@ public class MainActivity extends AppCompatActivity {
                     String role = profile.displayRole() != null ? profile.displayRole() : "Unknown";
                     sessionStatusView.setText(getString(R.string.session_signed_in, role));
                     adminButton.setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);
+                    findViewById(R.id.changeRolesButton).setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);
                 });
             } catch (ApiError error) {
                 container.getMainHandler().post(() -> {

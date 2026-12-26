@@ -58,13 +58,13 @@ Deno.serve(async (req) => {
 
   // timestamps can't be in the future (like a birthday)
   const now = Math.floor(Date.now() / 1000);
-  if (typeof payload.iat !== "number" || !Number.isFinite(payload.iat) || payload.iat > now) {
+  if (typeof payload.iat !== "number" || !Number.isFinite(payload.iat) || payload.iat > now + 60) {
     return jsonError(401, "INVALID_CLAIMS", "Token time is wrong");
   }
   if (
     typeof payload.auth_time !== "number" ||
     !Number.isFinite(payload.auth_time) ||
-    payload.auth_time > now
+    payload.auth_time > now + 60
   ) {
     return jsonError(401, "INVALID_CLAIMS", "Token time is wrong");
   }

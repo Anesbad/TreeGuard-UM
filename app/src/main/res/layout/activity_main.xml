@@ -85,7 +85,12 @@
             android:text="@string/open_admin_triage"
             android:textAllCaps="false"
             android:visibility="gone" />
-
+        <Button
+            android:id="@+id/changeRolesButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Change roles"
+            android:visibility="gone" />
         <Button
             android:id="@+id/profileButton"
             android:layout_width="match_parent"
