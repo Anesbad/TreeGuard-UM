@@ -19,6 +19,7 @@ public final class ParkingActivity extends CommunityScreen {
         boolean targeted_enabled,broadcast_enabled;
         Place[] locations;
     }
+    private static final long SPOT_MS=12*60*60*1000L;
     private CompoundButton nearby,bulletins;
     private boolean loaded;
     private String spotKey;
@@ -66,7 +67,8 @@ public final class ParkingActivity extends CommunityScreen {
             for(Place p:data.locations){
                 boolean spot=p.expires_at!=null;
                 if(!spot)count++;
-                String title=spot?"Parked until "+when(p.expires_at):p.label;
+                String title=spot?"Parked at "+when(new Date(p.expires_at.getTime()-SPOT_MS))
+                        +", until "+when(p.expires_at):p.label;
                 action(title+" · Edit",v->edit(p,spot));
                 action(spot?"Clear parked spot":"Delete "+title,v->new AlertDialog.Builder(this)
                     .setTitle("Remove this location?").setMessage(title)
