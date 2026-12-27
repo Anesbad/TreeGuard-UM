@@ -14,11 +14,8 @@ public final class SessionProfile {
     @SerializedName("role")
     public String role;
 
-    @SerializedName("targeted_enabled")
-    public boolean targetedEnabled;
-
-    @SerializedName("broadcast_enabled")
-    public boolean broadcastEnabled;
+    @SerializedName("unread_alerts")
+    public int unreadAlerts;
 
     public boolean isAdmin() {
         return "admin".equalsIgnoreCase(role);

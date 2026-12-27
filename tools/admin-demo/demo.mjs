@@ -1,6 +1,7 @@
 import jpeg from "jpeg-js";
 import {handleReports,sanitiseJpeg} from "../../supabase/functions/_shared/reports.mjs";
-import { readFile } from "node:fs/promises";
+import { handleCampus } from "../../supabase/functions/_shared/campus.mjs";
+import { readFile,readdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
@@ -10,11 +11,23 @@ import { handleAdmin } from "../../supabase/functions/_shared/admin.ts";
 
 export async function createFixture() {
     const db = new PGlite({extensions: {postgis}});
-    for (const path of ["schema.sql", "../../supabase/admin/install.sql", "seed.sql", "../../supabase/report/install.sql"]) {
-        await db.exec(await readFile(new URL(path, import.meta.url), "utf8"));
+    // Apply the same migrations as hosted Supabase, including grants and triggers.
+    const migrations = new URL("../../supabase/migrations/",import.meta.url);
+    await db.exec(await readFile(new URL("schema.sql",import.meta.url),"utf8"));
+    for(const file of (await readdir(migrations)).filter(f=>f.endsWith(".sql")).sort()){
+        await db.exec(await readFile(new URL(file,migrations),"utf8"));
     }
+    await db.exec(await readFile(new URL("seed.sql",import.meta.url),"utf8"));
     // One WASM database connection. Protect the role-scoped fixture transaction from interleaving.
     const calls = {
+        m1_me:["actor"],m1_set_role:["actor","target","new_role"],
+        campus_zones:["actor","target","after_id","amount","bbox"],
+        flag_photo:["actor","target","reason_code"],
+        parking_state:["actor"],
+        campus_change:["actor","op","target","body","request_key"],
+        alert_inbox:["actor","after_id","amount"],
+        consume_quota:["actor","route_name"],
+        sweep_media:["deleted"],remove_profile:["actor"],
         m2_publish: ["actor","body","digest","photo_key"],
         m2_mine: ["actor","after_id","amount"],
         m2_photo: ["actor","target"],
@@ -38,7 +51,7 @@ export async function createFixture() {
         boundary, rpc, sanitise: bytes=>sanitiseJpeg(bytes,jpeg),
         stage: async (key,bytes)=>{ if(!media.has(key))media.set(key,bytes); },
         sign: async (key,actor)=>{
-            // The original M6 illustration is an admin-only fixture, not a shared user upload.
+            // The original illustration stays admin-only. New test uploads follow live visibility rules.
             if(key.startsWith("fixture-") && actor!=="demo-admin")return null;
             if(!media.has(key) && !key.startsWith("fixture-"))return null;
             for(const [id,t] of tickets)if(t.expires<=Date.now())tickets.delete(id);
@@ -55,11 +68,11 @@ export async function createFixture() {
             "Bearer treeguard-fixture-admin": "demo-admin",
             "Bearer treeguard-fixture-reporter": "demo-reporter",
         }[request.headers.get("authorization")] ?? null;
-        if (path === "/me" && uid) {
-            const result = await db.query("select uid, role from treeguard.profiles where uid=$1 and state='active'", [uid]);
-            if (result.rows.length) return Response.json(result.rows[0]);
+        if (path === "/me" && request.method==="GET" && uid) {
+            const profile = await rpc("m1_me", {actor:uid});
+            if (profile.state === "active") return Response.json(profile);
         }
-        if (path === "/me") return Response.json({code:"SIGN_IN_REQUIRED"}, {status:401});
+        if (path === "/me" && request.method==="GET") return Response.json({code:"SIGN_IN_REQUIRED"}, {status:401});
         if (path.startsWith("/fixture-photo/") && request.method==="GET") {
             const entry=tickets.get(path.slice("/fixture-photo/".length));
             if(!entry||entry.expires<=Date.now()) return new Response(null,{status:404});
@@ -67,11 +80,13 @@ export async function createFixture() {
             const picture=actual || await readFile(new URL("./sample.jpg",import.meta.url));
             return new Response(picture,{headers:{"content-type":"image/jpeg","cache-control":"no-store"}});
         }
+        const campus=await handleCampus(request,path,uid,rpc,boundary);
+        if(campus)return campus;
         const report=await handleReports(request,path,uid,services);
         if(report)return report;
         return (await handleAdmin(request, path, uid, rpc)) ?? Response.json({code:"NOT_FOUND"}, {status:404});
     }
-    return {db, respond, media};
+    return {db, respond, media,rpc};
 }
 
 export async function startDemo() {
@@ -80,7 +95,7 @@ export async function startDemo() {
     const server = createServer(async (incoming, outgoing) => {
         try {
             const init = {method:incoming.method, headers:incoming.headers};
-            if (incoming.method === "POST") Object.assign(init, {body:Readable.toWeb(incoming), duplex:"half"});
+            if (["POST","PUT","PATCH"].includes(incoming.method)) Object.assign(init, {body:Readable.toWeb(incoming), duplex:"half"});
             const response = await fixture.respond(new Request("http://127.0.0.1:8786" + incoming.url, init));
             if(incoming.url==="/v1/reports" && incoming.method==="POST"){
                 const ack=await response.clone().json();

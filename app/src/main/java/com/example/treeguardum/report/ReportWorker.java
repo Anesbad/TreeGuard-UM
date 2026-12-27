@@ -23,6 +23,15 @@ public final class ReportWorker extends Worker {
         WorkManager.getInstance(ctx).enqueueUniqueWork("m2-" + e.id,ExistingWorkPolicy.KEEP,request);
     }
 
+    public static void discardOwner(Context context,String uid) {
+        ReportStore.Rows rows=ReportStore.open(context);
+        for(ReportStore.Entry row:rows.all())if(uid.equals(row.owner)){
+            WorkManager.getInstance(context).cancelUniqueWork("m2-"+row.id);
+            rows.delete(row);
+            photo(context,row.id).delete();
+        }
+    }
+
     public static void recover(Context ctx) {
         Context app = ctx.getApplicationContext();
         AppContainer.getInstance().getIoExecutor().execute(() -> {
@@ -59,7 +68,7 @@ public final class ReportWorker extends Worker {
         File file = photo(ctx,e.id);
         if (System.currentTimeMillis()<e.retryAt) return Result.retry();
         if (!file.isFile()) return fail(rows,e,"Photo missing. Select a replacement.");
-        if (!AppContainer.getInstance().getSessionProvider().isSignedIn()) return Result.success();
+        if (!owner.equals(AppContainer.getInstance().getSessionProvider().cachedUid()) || !AppContainer.getInstance().getSessionProvider().isSignedIn()) return Result.success();
         try {
             ReportData.Receipt ack = new ReportGateway().publish(e,file);
             e.receipt=ReportData.JSON.toJson(ack);

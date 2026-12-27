@@ -5,7 +5,7 @@ import numpy as np
 import onnxruntime as ort
 from PIL import Image, ImageOps
 
-assets = Path("app/src/main/assets/m3")
+assets = Path("app/src/debug/assets/m3")
 labels = ["leaning_tree", "broken_branch", "fallen_tree", "blocked_road", "other"]
 root = Path(sys.argv[1])
 groups = {k: [] for k in labels}

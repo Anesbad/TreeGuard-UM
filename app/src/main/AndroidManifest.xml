@@ -50,6 +50,9 @@
             android:name=".report.HistoryActivity"
             android:exported="false" />
 
+        <activity android:name=".map.MapActivity" android:exported="false" />
+        <activity android:name=".parking.ParkingActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".parking.InboxActivity" android:exported="false" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.m2.files"

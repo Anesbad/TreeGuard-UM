@@ -3,7 +3,7 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const kinds=['leaning_tree','broken_branch','fallen_tree','blocked_road','other'];
 const fail=(status,code,message)=>Response.json({code,message,request_id:crypto.randomUUID()},
     {status,headers:status===429?{'Retry-After':'60'}:{}});
-function covers(p,x,y){
+export function covers(p,x,y){
     let inside=false;
     for(let i=0,j=p.length-1;i<p.length;j=i++){
         const [u,v]=p[i], [a,b]=p[j];

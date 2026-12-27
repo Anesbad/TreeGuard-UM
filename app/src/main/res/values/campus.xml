@@ -1,0 +1,21 @@
+<resources>
+    <string name="campus_map">Campus map</string>
+    <string name="parking">Parking and alert settings</string>
+    <string name="inbox_unread">Alert inbox · %1$d unread</string>
+    <string name="inbox">Alert inbox</string>
+    <string name="attribution">© OpenStreetMap contributors · ODbL</string>
+    <string name="refresh">Refresh</string>
+    <string name="back">Back</string>
+    <string name="broadcast">Send campus broadcast</string>
+    <string name="nearby">Nearby parking alerts</string>
+    <string name="bulletins">Campus broadcasts</string>
+    <string name="preferences">Save alert settings</string>
+    <string name="parking_hint">Save up to three areas and one temporary spot. Alerts appear in your inbox. Nearby alerts cover corroborated reports within 65 m of a saved pin. Only you can see your locations.</string>
+    <string name="spot">Set parked spot · 12 hours</string>
+    <string name="area">Add parking area</string>
+    <string name="zones">Browse active zones</string>
+    <string name="pin">Tap inside campus to place your pin</string>
+    <string name="legend">Amber · Community reported    Red · Corroborated by users</string>
+    <string name="delete_account">Delete account</string>
+    <string name="m3_manual">Choose the category that best describes the photo.</string>
+</resources>

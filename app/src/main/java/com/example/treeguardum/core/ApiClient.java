@@ -149,55 +149,22 @@ public final class ApiClient {
             @Nullable String idempotencyKey,
             @NonNull Class<T> responseType
     ) throws ApiError {
-        HttpUrl url = buildUrl(path, Collections.emptyMap());
-        String encoded = gson.toJson(payload);
-        return executeWithAuthRetry(token -> {
-            Request.Builder builder = new Request.Builder()
-                    .url(url)
-                    .post(RequestBody.create(encoded, JSON_MEDIA_TYPE))
-                    .header("Accept", "application/json")
-                    .header("Authorization", "Bearer " + token);
-            if (idempotencyKey != null && !idempotencyKey.trim().isEmpty()) {
-                builder.header("Idempotency-Key", idempotencyKey.trim());
-            }
-            return builder.build();
-        }, response -> {
-            String raw = readBodyString(response);
-            try {
-                T parsed = gson.fromJson(raw, responseType);
-                if (parsed == null) {
-                    throw new ApiError(
-                            response.code(),
-                            "EMPTY_RESPONSE",
-                            "The server returned an empty response.",
-                            null,
-                            0,
-                            null
-                    );
-                }
-                return parsed;
-            } catch (JsonSyntaxException e) {
-                throw new ApiError(
-                        response.code(),
-                        "INVALID_RESPONSE",
-                        "Unable to parse the server response.",
-                        null,
-                        0,
-                        e
-                );
-            }
-        });
+        return change("POST",path,payload,idempotencyKey,responseType);
     }
-    @NonNull
+
     public <T> T putJson(String path, Object payload, Class<T> type) throws ApiError {
+        return change("PUT",path,payload,null,type);
+    }
+
+    public <T> T change(String method,String path,Object payload,String key,Class<T> type) throws ApiError {
         HttpUrl url = buildUrl(path, Collections.emptyMap());
-        String encoded = gson.toJson(payload);
-        return executeWithAuthRetry(token -> new Request.Builder()
-                .url(url)
-                .put(RequestBody.create(encoded, JSON_MEDIA_TYPE))
-                .header("Accept", "application/json")
-                .header("Authorization", "Bearer " + token)
-                .build(), response -> decode(response, type));
+        RequestBody body = method.equals("DELETE") ? null : RequestBody.create(gson.toJson(payload),JSON_MEDIA_TYPE);
+        return executeWithAuthRetry(token -> {
+            Request.Builder builder = new Request.Builder().url(url).method(method,body)
+                    .header("Accept","application/json").header("Authorization","Bearer "+token);
+            if (key!=null && !key.trim().isEmpty()) builder.header("Idempotency-Key",key.trim());
+            return builder.build();
+        }, response -> decode(response,type));
     }
 
     /** Bind an upload to the verified owner even if the account changes during a retry. */

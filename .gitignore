@@ -17,6 +17,9 @@ secrets.properties
 keystore.properties
 *.jks
 *.keystore
+*.p12
+*.dpapi
+*.idsig
 google-services.json
 
 # OS metadata

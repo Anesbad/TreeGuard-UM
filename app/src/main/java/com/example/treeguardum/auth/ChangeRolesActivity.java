@@ -67,8 +67,8 @@ public class ChangeRolesActivity extends AppCompatActivity {
         String password = passwordInput.getText().toString();
 
         // 3. Is a box empty?
-        if (userId.isEmpty() || password.isEmpty()) {
-            messageText.setText("Please fill in all the boxes");
+        if (!userId.matches("[a-zA-Z0-9_-]{1,128}") || password.isEmpty()) {
+            messageText.setText("Enter a valid user ID and your password.");
             return;
         }
 
@@ -105,6 +105,8 @@ public class ChangeRolesActivity extends AppCompatActivity {
                     container.getIoExecutor().execute(() -> {
                         String result;
                         try {
+                            if (container.getSessionProvider().refreshAccessToken()==null)
+                                throw ApiError.signedOut();
                             container.getApiClient().putJson("/admin/users/" + userId + "/role",
                                     Collections.singletonMap("role", newRole), SessionProfile.class);
                             // 5. Text for success

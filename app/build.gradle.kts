@@ -31,12 +31,10 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"${debugUrl.replace("\"", "\\\"")}\"")
         }
         release {
-            val releaseUrl = apiBaseUrlOverride ?: "https://REPLACE_WITH_PROJECT.supabase.co/functions/v1/treeguard/v1"
+            val releaseUrl = apiBaseUrlOverride ?: "https://brxyvvvuoirrrjodsead.supabase.co/functions/v1/treeguard/v1"
             buildConfigField("String", "API_BASE_URL", "\"${releaseUrl.replace("\"", "\\\"")}\"")
-            optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            }
+            // Partial Kotlin repackaging breaks WorkManager startup on API 37.
+            optimization { enable = false }
         }
     }
     compileOptions {
@@ -47,7 +45,7 @@ android {
 
 dependencies {
     implementation("org.maplibre.gl:android-sdk:11.13.1")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    debugImplementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
     implementation("androidx.room:room-runtime:2.7.2")
     annotationProcessor("androidx.room:room-compiler:2.7.2")
     implementation("androidx.work:work-runtime:2.10.2")
