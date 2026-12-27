@@ -1,6 +1,14 @@
 package com.example.treeguardum.parking;
 
 import android.os.Bundle;
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
@@ -24,6 +32,9 @@ public final class ParkingActivity extends CommunityScreen {
     private boolean loaded;
     private String spotKey;
     private String lastPin;
+
+    private LocationListener finder;
+    private final Handler timer=new Handler(Looper.getMainLooper());
 
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
@@ -55,6 +66,7 @@ public final class ParkingActivity extends CommunityScreen {
         super.onRequestPermissionsResult(code,names,results);
         SessionProfile p=app.getCurrentProfile();
         if(code==42 && p!=null)AlertsService.sync(this,p);
+        if(code==100)say("Tap Use my location again, or tap the map.");
     }
 
     @Override void reload(){
@@ -99,6 +111,7 @@ public final class ParkingActivity extends CommunityScreen {
         pin.lat=Double.NaN;
         String areaId=old==null?UUID.randomUUID().toString():old.id;
         map.listener=(a,b)->{
+            stopLocating();
             boolean inside=map.contains(a,b);
             pin.lat=inside?a:Double.NaN;
             pin.lng=b;
@@ -106,11 +119,13 @@ public final class ParkingActivity extends CommunityScreen {
             position.setText(inside?String.format(Locale.US,"%.5f, %.5f",a,b):"Choose a point inside campus.");
         };
         if(old!=null){label.setText(old.label);map.listener.selected(old.lat,old.lng);}
+        form.findViewById(R.id.use_location).setOnClickListener(v->locate(map));
         form.findViewById(R.id.m2_zoom_in).setOnClickListener(v->map.zoom(true));
         form.findViewById(R.id.m2_zoom_out).setOnClickListener(v->map.zoom(false));
         scroll.addView(form);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(temporary?"Park for 12 hours":"Parking area")
             .setView(scroll).setNegativeButton("Cancel",null).setPositiveButton("Save",null).show();
+        dialog.setOnDismissListener(d->stopLocating());
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
             if(!Double.isFinite(pin.lat)){say("Tap the campus map first.");return;}
             if(!temporary){
@@ -128,4 +143,36 @@ public final class ParkingActivity extends CommunityScreen {
             });
         });
     }
+    @SuppressLint("MissingPermission")
+    private void locate(CampusView map){
+        boolean precise=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;
+        if(!precise&&checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},100);
+            return;
+        }
+        stopLocating();
+        LocationManager manager=getSystemService(LocationManager.class);
+        String provider=precise&&manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                ?LocationManager.GPS_PROVIDER:LocationManager.NETWORK_PROVIDER;
+        if(!manager.isProviderEnabled(provider)){say("Turn on location, or tap the map.");return;}
+        finder=new LocationListener(){
+            @Override public void onLocationChanged(Location here){map.listener.selected(here.getLatitude(),here.getLongitude());}
+            @Override public void onProviderEnabled(String name){}
+            @Override public void onProviderDisabled(String name){}
+            @Override public void onStatusChanged(String name,int status,Bundle extras){}
+        };
+        manager.requestLocationUpdates(provider,0L,0f,finder,Looper.getMainLooper());
+        timer.postDelayed(()->{stopLocating();say("No location found. Tap the map instead.");},15000);
+        say("Finding your location…");
+    }
+
+    private void stopLocating(){
+        timer.removeCallbacksAndMessages(null);
+        if(finder!=null)getSystemService(LocationManager.class).removeUpdates(finder);
+        finder=null;
+    }
+
+    @Override protected void onStop(){stopLocating();super.onStop();}
+
+    // permission for 15 secs for a loc, then drops the pin if you tapped on the map
 }

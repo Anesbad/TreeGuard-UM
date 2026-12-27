@@ -3,6 +3,8 @@
     <EditText android:id="@+id/label" android:importantForAutofill="no" android:inputType="textCapWords" android:maxLength="40" android:hint="@string/area"
         android:layout_width="match_parent" android:layout_height="wrap_content"/>
     <TextView android:id="@+id/position" android:text="@string/pin" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <Button android:id="@+id/use_location" style="@style/Widget.Material3.Button.OutlinedButton" android:text="@string/m2_gps"
+        android:layout_width="match_parent" android:layout_height="wrap_content"/>
     <com.example.treeguardum.report.CampusView android:id="@+id/m2_map" android:contentDescription="@string/pin"
         android:layout_width="match_parent" android:layout_height="280dp"/>
     <TextView android:text="@string/attribution" android:layout_width="match_parent" android:layout_height="wrap_content"/>
