@@ -97,6 +97,7 @@ public final class ParkingActivity extends CommunityScreen {
         CampusView map=form.findViewById(R.id.m2_map);
         Place pin=new Place();
         pin.lat=Double.NaN;
+        String areaId=old==null?UUID.randomUUID().toString():old.id;
         map.listener=(a,b)->{
             boolean inside=map.contains(a,b);
             pin.lat=inside?a:Double.NaN;
@@ -121,7 +122,7 @@ public final class ParkingActivity extends CommunityScreen {
                 lastPin=fingerprint;spotKey=UUID.randomUUID().toString();
             }
             String key=temporary?spotKey:null;
-            String path=temporary?"/parking/spot":"/parking/areas/"+(old==null?UUID.randomUUID():old.id);
+            String path=temporary?"/parking/spot":"/parking/areas/"+areaId;
             request(()->api.change("PUT",path,pin,key,Object.class),ok->{
                 dialog.dismiss();spotKey=null;reload();
             });

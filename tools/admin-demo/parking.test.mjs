@@ -30,3 +30,14 @@ test("a cleared parked spot is gone", async () => {
   const after = await send("reporter", "GET", "/parking");
   assert.equal(after.data.locations.length, 0);
 });
+
+test("saving an area twice keeps one copy", async () => {
+  const path = "/parking/areas/" + crypto.randomUUID();
+  const area = { ...car, label: "Library" };
+
+  await send("admin", "PUT", path, area);
+  await send("admin", "PUT", path, area);
+
+  const list = await send("admin", "GET", "/parking");
+  assert.equal(list.data.locations.length, 1);
+});
