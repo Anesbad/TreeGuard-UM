@@ -75,6 +75,11 @@
             <Button android:id="@+id/m2_history" android:text="@string/m2_history"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Button
+                android:id="@+id/button_open_parking"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="My Parking" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

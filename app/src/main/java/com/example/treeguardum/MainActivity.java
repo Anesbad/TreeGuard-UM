@@ -24,6 +24,7 @@ import com.example.treeguardum.core.ApiError;
 import com.example.treeguardum.core.AppContainer;
 import com.example.treeguardum.core.DebugSessionControls;
 import com.example.treeguardum.core.SessionProfile;
+import com.example.treeguardum.parking.ParkingActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -81,6 +82,8 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ReportActivity.class)));
         findViewById(R.id.m2_history).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
+        findViewById(R.id.button_open_parking).setOnClickListener(v ->
+                startActivity(new Intent(this, ParkingActivity.class)));
         findViewById(R.id.profileButton).setOnClickListener(v ->
                 startActivity(new Intent(this, ProfileActivity.class)));
         findViewById(R.id.changeRolesButton).setOnClickListener(v ->
