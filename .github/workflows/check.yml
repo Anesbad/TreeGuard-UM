@@ -28,7 +28,7 @@ jobs:
       - run: npx --yes deno@2.9.10 check --no-lock supabase/functions/treeguard/index.ts supabase/functions/dispatch/index.ts
       - name: Configure offline CI build
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;36.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"
           cat >app/google-services.json <<'JSON'
           {"project_info":{"project_number":"123456789012","project_id":"treeguard-ci"},"client":[{"client_info":{"mobilesdk_app_id":"1:123456789012:android:0123456789abcdef","android_client_info":{"package_name":"com.example.treeguardum"}},"api_key":[{"current_key":"ci-placeholder"}]}],"configuration_version":"1"}
           JSON

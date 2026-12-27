@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createFixture } from "./demo.mjs";
 
-const { db, respond, rpc } = await createFixture();
+const { db, respond } = await createFixture();
 test.after(() => db.close());
 
 const car = { lat: 3.12034, lng: 101.65403 };
@@ -18,26 +18,28 @@ async function send(who, method, path, body, key = crypto.randomUUID()) {
       "idempotency-key": key,
     },
   }));
-  return { status: response.status, data: await response.json() };
+  assert.equal(response.status, 200, method + " " + path);
+  return response.json();
 }
 
 test("a cleared parked spot is gone", async () => {
   await send("reporter", "PUT", "/parking/spot", car);
   const before = await send("reporter", "GET", "/parking");
-  assert.equal(before.data.locations.length, 1);
+  assert.equal(before.locations.length, 1);
 
   await send("reporter", "DELETE", "/parking/spot");
   const after = await send("reporter", "GET", "/parking");
-  assert.equal(after.data.locations.length, 0);
+  assert.equal(after.locations.length, 0);
 });
 
 test("saving an area twice keeps one copy", async () => {
-  const path = "/parking/areas/" + crypto.randomUUID();
+  const id = crypto.randomUUID();
+  const path = "/parking/areas/" + id;
   const area = { ...car, label: "Library" };
 
   await send("admin", "PUT", path, area);
   await send("admin", "PUT", path, area);
 
   const list = await send("admin", "GET", "/parking");
-  assert.equal(list.data.locations.length, 1);
+  assert.deepEqual(list.locations.map(location => location.id), [id]);
 });

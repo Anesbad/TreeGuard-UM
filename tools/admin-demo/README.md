@@ -12,7 +12,7 @@ Disposable in-memory **PGlite + PostGIS** server for developing and testing repo
 ```powershell
 cd tools\admin-demo
 npm.cmd install
-npm.cmd test   # runs admin.test.mjs, report.test.mjs and campus.test.mjs against PGlite + PostGIS
+npm.cmd test   # runs all local tests, including parking, against PGlite + PostGIS
 npm.cmd start  # serves http://127.0.0.1:8786/v1
 ```
 
