@@ -1,4 +1,4 @@
--- Fictional incidents, device and user identities. Coordinates only seed the area filter.
+-- Fictional incidents and user identities. Coordinates only seed the area filter.
 delete from treeguard.admin_areas; -- Substitute deterministic fixture sectors for the live UM sectors.
 insert into treeguard.profiles(uid,role,state) values
     ('demo-admin','admin','active'), ('demo-reporter','reporter','active'), ('second-reporter','reporter','active');
@@ -30,9 +30,4 @@ insert into treeguard.report_flags values
     ('00000000-0000-4000-8000-000000000022','00000000-0000-4000-8000-000000000011','second-reporter','unrelated','open',now()-interval '10 min',null);
 insert into treeguard.alert_events values
     ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000001','targeted','expanded',now()+interval '15 min');
-insert into treeguard.devices(id,owner_uid,fcm_token) values
-    ('00000000-0000-4000-8000-000000000033','second-reporter','fixture-33'),
-    ('00000000-0000-4000-8000-000000000034','second-reporter','fixture-34');
 insert into treeguard.alert_deliveries(id,event_id,user_uid) values ('00000000-0000-4000-8000-000000000032','00000000-0000-4000-8000-000000000031','second-reporter');
-insert into treeguard.push_attempts values ('00000000-0000-4000-8000-000000000032','00000000-0000-4000-8000-000000000033','pending',null,null),
-    ('00000000-0000-4000-8000-000000000032','00000000-0000-4000-8000-000000000034','sent',null,null);

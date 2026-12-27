@@ -20,7 +20,7 @@ scoop install supabase
 ## 2. Get the code
 
 - Clone the project: https://github.com/Anesbad/TreeGuard-UM
-- Use the integrated checkout. See [Demo.md](Demo.md) for staging deployment and local rehearsal. The online steps require the new migrations and functions.
+- Use the integrated checkout. See [Demo.md](Demo.md) for staging deployment and local rehearsal. The team gateway is deployed. Alerts appear in the app inbox only.
 - Open the project in Android Studio.
 
 ## 3. The private file

@@ -179,6 +179,7 @@ async function gateway(req: Request) {
     role: profile.role,
     targeted_enabled: profile.targeted_enabled,
     broadcast_enabled: profile.broadcast_enabled,
+    unread_alerts: profile.unread_alerts,
   }, { headers: { "cache-control": "no-store" } });
 }
 

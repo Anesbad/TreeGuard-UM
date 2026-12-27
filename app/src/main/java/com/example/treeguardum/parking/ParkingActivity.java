@@ -13,7 +13,6 @@ import android.view.View;
 import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import com.example.treeguardum.R;
-import com.example.treeguardum.core.SessionProfile;
 import com.example.treeguardum.report.CampusView;
 import java.util.*;
 
@@ -47,12 +46,6 @@ public final class ParkingActivity extends CommunityScreen {
             prefs.put("targeted_enabled",nearby.isChecked());
             prefs.put("broadcast_enabled",bulletins.isChecked());
             request(()->api.change("PATCH","/me/alerts",prefs,null,Object.class),ok->{
-                SessionProfile profile=app.getCurrentProfile();
-                if(profile!=null){
-                    profile.targetedEnabled=prefs.get("targeted_enabled");
-                    profile.broadcastEnabled=prefs.get("broadcast_enabled");
-                    AlertsService.permission(this,profile);
-                }
                 say("Alert settings saved. Check your inbox for updates.");
                 reload();
             });
@@ -64,8 +57,6 @@ public final class ParkingActivity extends CommunityScreen {
 
     @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
-        SessionProfile p=app.getCurrentProfile();
-        if(code==42 && p!=null)AlertsService.sync(this,p);
         if(code==100)say("Tap Use my location again, or tap the map.");
     }
 
@@ -174,5 +165,4 @@ public final class ParkingActivity extends CommunityScreen {
 
     @Override protected void onStop(){stopLocating();super.onStop();}
 
-    // permission for 15 secs for a loc, then drops the pin if you tapped on the map
 }

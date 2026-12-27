@@ -6,7 +6,7 @@ Server-side backend contract for **M6 (FR6.1–FR6.3)** aligned with the 13 Dec 
 
 - `install.sql` — Creates `treeguard.admin_areas` (new table to support area filtering and stats breakdown) and the `api` RPCs:
   - `api.m6_queue(actor, filters)` — FR6.1 queue listing with category, status (`visible`, `hidden`, `removed`, `flagged`), area, and ≤ 30-day time filters, newest/oldest sort, keyset cursor pagination (20/page), and up to 25 open flags per report.
-  - `api.m6_moderate(actor, target, action, reason, request_key, flag)` — FR6.2 transactional moderation (`dismiss_flag`, `hide_photo`, `hide_report`, `remove_report`, `resolve`) with `FOR SHARE` admin verification, shared advisory lock `(12007, 1)`, 24-hour idempotency via `treeguard.operation_keys`, corroboration re-check, unsent alert/push cancellation, and append-only `treeguard.admin_audit` logging.
+  - `api.m6_moderate(actor, target, action, reason, request_key, flag)` — FR6.2 transactional moderation (`dismiss_flag`, `hide_photo`, `hide_report`, `remove_report`, `resolve`) with `FOR SHARE` admin verification, shared advisory lock `(12007, 1)`, 24-hour idempotency via `treeguard.operation_keys`, corroboration re-check, alert state updates, and append-only `treeguard.admin_audit` logging.
   - `api.m6_stats(actor, starting, ending)` — FR6.3 date-bounded (≤ 30 days) report buckets by category/area/status, separate `resolved_count` and `expired_count`, and `median_minutes` resolution time (denominator: `resolved_count`).
 - `../functions/_shared/admin.ts` — Shared TypeScript handler (`handleAdmin`) and PostgREST RPC adapter (`adminPostgrest`) for the Edge Function gateway at `/v1`:
   - `GET /admin/reports`

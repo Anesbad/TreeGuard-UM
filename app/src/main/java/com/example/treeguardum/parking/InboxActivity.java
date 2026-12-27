@@ -43,9 +43,6 @@ public final class InboxActivity extends CommunityScreen {
                         if(a.zone_id!=null)startActivity(new Intent(this,MapActivity.class).putExtra("zone",a.zone_id));
                         else new AlertDialog.Builder(this).setTitle(type).setMessage(a.message).setPositiveButton("Close",null).show();
                     }));
-                if(a.id.equals(getIntent().getStringExtra("alert_id"))){
-                    getIntent().removeExtra("alert_id");rows.getChildAt(rows.getChildCount()-1).performClick();
-                }
             }
             if(page.next_cursor!=null)action("Older alerts",v->load(page.next_cursor));
         });

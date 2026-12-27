@@ -38,5 +38,5 @@ Choose **Use fixture Reporter**, then **Report a hazard**. New uploads can be vi
 ## Limitations
 
 - Seeded reports use the supplied JPEG demo image; only the active fixture admin can request its 60-second preview URL. M2 uploads use the report photo service with profile and visibility checks.
-- Map, parking, inbox, admin broadcasts and flags share the hosted SQL migrations. Firebase sign-in, live role changes, storage and device push require the staging services.
+- Map, parking, inbox, admin broadcasts and flags share the hosted SQL migrations. Firebase sign-in, live role changes and hosted photo storage require the staging services.
 - Reports and photos reset on every server restart. The phone retains its own local queue.

@@ -83,12 +83,11 @@ test("campus integration with hosted migrations", async (t) => {
       digest: id(),
       photo_key: id(),
     });
-  await t.test("two reporters, near/far, one delivery for overlapping points, owner-only read, lease cancellation", async () => {
+  await t.test("two reporters, near/far, one delivery for overlapping points, owner-only read and unread count", async () => {
     await pref(true);
     await pref(true, "admin");
     await spot(near);
     await call("/parking/spot", "PUT", far, "admin");
-    await call("/devices/" + id(), "PUT", { token: "local-device" });
     zone = (await publish("demo-admin")).zone_id;
     assert.equal((await inbox()).length, 0);
     await publish("second-reporter");
@@ -96,17 +95,15 @@ test("campus integration with hosted migrations", async (t) => {
     const alerts = await inbox();
     assert.equal(alerts.length, 1);
     assert.equal(alerts[0].zone_id, zone);
+    assert.equal((await call("/me")).unread_alerts, 1);
+    assert.equal((await call("/me", "GET", undefined, "admin")).unread_alerts, 0);
     const path = "/alerts/" + alerts[0].id + "/read";
     await call(path, "PUT", {}, "admin", 404);
     await call(path, "PUT", {});
     await call(path, "PUT", {});
     assert.ok((await inbox())[0].read_at);
-    const [lease] = await rpc("claim_push", {});
-    assert.equal((await rpc("push_target", { lease })).token, "local-device");
-    assert.equal((await rpc("claim_push", {})).length, 0);
+    assert.equal((await call("/me")).unread_alerts, 0);
     await pref(false);
-    assert.equal(await rpc("push_target", { lease }), null);
-    await rpc("finish_push", { lease, outcome: "cancelled", registration: null, delay_seconds: 0 });
     await call("/admin/zones/" + zone + "/resolve", "POST", { reason: "hazard_cleared" }, "admin");
     assert.equal((await inbox())[0].zone_state, "resolved");
     assert.ok(!(await call("/zones")).zones.some((z) => z.id === zone));
@@ -135,14 +132,7 @@ test("campus integration with hosted migrations", async (t) => {
       (await db.query("select * from treeguard.admin_audit where action='broadcast'")).rows.length,
       1,
     );
-    const [lease] = await rpc("claim_push", {});
-    await rpc("finish_push", {
-      lease,
-      outcome: "invalid",
-      registration: "local-device",
-      delay_seconds: 0,
-    });
-    assert.equal((await db.query("select * from treeguard.devices where fcm_token='local-device'")).rows.length, 0);
+    assert.equal((await call("/me")).unread_alerts, 1);
   });
   await t.test("map quota is isolated per account", async () => {
     for (let i = 0; i < 60; i++) {

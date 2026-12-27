@@ -8,7 +8,6 @@ import android.widget.*;
 import androidx.appcompat.app.AlertDialog;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.example.treeguardum.core.ApiError;
-import com.example.treeguardum.parking.AlertsService;
 import com.example.treeguardum.report.ReportWorker;
 import android.widget.Button;
 import android.widget.TextView;
@@ -63,7 +62,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         signOutButton.setOnClickListener(v -> {
             signOutButton.setEnabled(false);
-            AlertsService.unregister(this,user.getUid(),this::leave);
+            leave();
         });
         findViewById(R.id.delete_account).setOnClickListener(v -> {
             EditText password=new EditText(this);

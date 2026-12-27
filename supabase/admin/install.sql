@@ -266,10 +266,6 @@ begin
         if zone.state <> 'corroborated' then
             update treeguard.alert_events set state = 'cancelled'
             where zone_id = zone.id and kind = 'targeted' and state in ('pending','expanded');
-            update treeguard.push_attempts p set state = 'cancelled', lease_id = null, lease_until = null
-            from treeguard.alert_deliveries d join treeguard.alert_events e on e.id = d.event_id
-            where p.delivery_id = d.id and e.zone_id = zone.id and e.kind = 'targeted'
-              and p.state in ('pending','sending');
         end if;
     end if;
 

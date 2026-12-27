@@ -27,7 +27,6 @@ export async function createFixture() {
         campus_change:["actor","op","target","body","request_key"],
         alert_inbox:["actor","after_id","amount"],
         consume_quota:["actor","route_name"],
-        claim_push:[],push_target:["lease"],finish_push:["lease","outcome","registration","delay_seconds"],
         sweep_media:["deleted"],remove_profile:["actor"],
         m2_publish: ["actor","body","digest","photo_key"],
         m2_mine: ["actor","after_id","amount"],
@@ -70,8 +69,8 @@ export async function createFixture() {
             "Bearer treeguard-fixture-reporter": "demo-reporter",
         }[request.headers.get("authorization")] ?? null;
         if (path === "/me" && request.method==="GET" && uid) {
-            const result = await db.query("select uid,role,targeted_enabled,broadcast_enabled from treeguard.profiles where uid=$1 and state='active'", [uid]);
-            if (result.rows.length) return Response.json(result.rows[0]);
+            const profile = await rpc("m1_me", {actor:uid});
+            if (profile.state === "active") return Response.json(profile);
         }
         if (path === "/me" && request.method==="GET") return Response.json({code:"SIGN_IN_REQUIRED"}, {status:401});
         if (path.startsWith("/fixture-photo/") && request.method==="GET") {

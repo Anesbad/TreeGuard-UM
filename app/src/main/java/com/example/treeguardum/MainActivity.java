@@ -115,6 +115,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void refreshSession() {
         int run = ++generation;
+        TextView inbox = findViewById(R.id.inbox);
+        inbox.setText(R.string.inbox);
         findViewById(R.id.m2_actions).setVisibility(View.GONE);
         String cached = getSharedPreferences("m2_session",0).getString("uid",null);
         if (container.getSessionProvider().cachedUid()==null) {
@@ -158,13 +160,10 @@ public class MainActivity extends AppCompatActivity {
                     container.setCurrentProfile(profile);
                     getSharedPreferences("m2_session",0).edit().putString("uid",profile.uid).apply();
                     findViewById(R.id.m2_actions).setVisibility(View.VISIBLE);
-                    String alert=getIntent().getStringExtra("alert_id");
-                    getIntent().removeExtra("alert_id");
-                    if(alert!=null&&profile.uid.equals(getIntent().getStringExtra("alert_owner"))){
-                        startActivity(new Intent(this,com.example.treeguardum.parking.InboxActivity.class).putExtra("alert_id",alert));
+                    if (profile.unreadAlerts > 0) {
+                        inbox.setText(getString(R.string.inbox_unread, profile.unreadAlerts));
                     }
                     ReportWorker.recover(this);
-                    com.example.treeguardum.parking.AlertsService.sync(this,profile);
                     String role = profile.displayRole() != null ? profile.displayRole() : "Unknown";
                     sessionStatusView.setText(getString(R.string.session_signed_in, role));
                     adminButton.setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);

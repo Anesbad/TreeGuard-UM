@@ -14,14 +14,14 @@ This Android prototype is a WIA2007 Mobile Application Development group project
 | M2 · Reporting | Chen Haomai | Camera or gallery, photo preview, sharing consent, capture time, GPS or manual pin, private notes, offline uploads and report history. |
 | M3 · Photo categories | Mao Shengwu | The debug build offers experimental on-device suggestions. Reporters choose the final category. Release uses manual selection. |
 | M4 · Campus map | Abdelraouf | Offline streets and landmarks, active hazard markers, zone details, public photo previews and photo flags. |
-| M5 · Parking and alerts | Dean | Up to three saved areas, a temporary spot, opt-in alerts, an inbox and admin broadcasts. The hosted worker handles phone notifications. |
+| M5 · Parking and alerts | Dean | Up to three saved areas, a temporary spot, opt-in alerts, an inbox and admin broadcasts. Alerts appear only in the app. |
 | M6 · Admin triage | Anes Maredj | Filter the queue, review flags, hide photos, remove reports, resolve zones, view statistics and export aggregate CSV files. |
 
 Anes Maredj coordinates the project and integration. Use fictional incidents and non-identifying test photos throughout the demo.
 
 ## Run locally
 
-The quickest setup uses **one Android emulator and a disposable local database**. It includes two sample accounts and seeded incidents. You can exercise the map, reports, parking, inbox and moderation without Docker or a hosted database. Firebase login, role changes and real push delivery require staging.
+The quickest setup uses **one Android emulator and a disposable local database**. It includes two sample accounts and seeded incidents. You can exercise the map, reports, parking, inbox and moderation without Docker or a hosted database. Firebase login and role changes require staging.
 
 ### Prerequisites
 
@@ -66,7 +66,7 @@ Keep the terminal open. **Ctrl+C** stops the server. Restarting it resets server
 ## Try the demo
 
 1. Choose **Use fixture Admin** and open **Campus map**. The fresh database has two active zones. Tap the red marker to inspect a corroborated incident. The seeded photo is available to the fixture admin only.
-2. In **Parking and alert settings**, turn on nearby alerts and campus broadcasts, then save. Set a temporary spot near the Main Library, away from the seeded incidents. The spot expires after 12 hours.
+2. In **Parking and alert settings**, turn on nearby alerts and campus broadcasts, then save. Accept the parking notice, then tap the map or use **Use my location** to set a temporary spot near the Main Library, away from the seeded incidents. The spot expires after 12 hours.
 3. Switch to **Use fixture Reporter** and select **Report a hazard**. Add a fresh test photo, confirm the capture time, choose **Broken branch**, place the pin at the saved location and confirm sharing. Check **My reports** for the upload status.
 4. Switch back to Admin. Submit a second test report with the same category and pin within one hour. The zone should change from **Community reported** to **Corroborated by users**.
 5. Open **Alert inbox**. Tap the nearby alert to check the zone and photos. Flag one photo, then open **Admin Triage** and filter to flagged reports. Review the flag or hide the photo. Resolve the zone and refresh the map.
@@ -80,18 +80,18 @@ Start a fresh fixture and select **Use fixture Admin**. Open **Admin Triage** to
 
 ## Connect to staging
 
-**Deployment dependency.** The last hosted check returned HTTP 404 for zones, parking and alerts. Use the local fixture for the complete rehearsal until the team deploys the integration migrations and functions.
+**The team gateway is live.** Use a verified test account. The hosted map can start empty when earlier incidents have expired. Upload a fresh test report to show a marker.
 
-For an authenticated debug build, obtain the current HTTPS API URL from the backend maintainer. It should end in `/functions/v1/treeguard/v1`. Set the following property in your personal Gradle file (`%USERPROFILE%\.gradle\gradle.properties` on Windows or `~/.gradle/gradle.properties` on macOS and Linux). Replace the placeholder and keep a single entry.
+For an authenticated debug build, set the following property in your personal Gradle file (`%USERPROFILE%\.gradle\gradle.properties` on Windows or `~/.gradle/gradle.properties` on macOS and Linux). Keep a single entry.
 
 ```properties
-treeguardApiBaseUrl=https://<project-ref>.supabase.co/functions/v1/treeguard/v1
+treeguardApiBaseUrl=https://brxyvvvuoirrrjodsead.supabase.co/functions/v1/treeguard/v1
 ```
 
 Sync Gradle, select the **app** configuration and press **Run**. Register with a test email, verify it, then sign in. New verified accounts start as Reporters. An existing admin can grant access using the user ID from **My profile**. The backend checks the role again for each privileged action.
 
 - **Local Supabase development** uses Docker and the Supabase CLI. See [setup instructions](docs/Setup.md).
-- **Hosted deployment** requires the ordered [migrations](supabase/migrations/), a private `report-photos` bucket and the `treeguard` and `dispatch` Edge Functions. The maintainer configures Firebase messaging credentials, a worker secret and [scheduled dispatch](supabase/schedule.sql). See the [deployment steps](docs/Demo.md#hosted-setup-for-the-project-maintainer).
+- **Hosted deployment** requires the ordered [migrations](supabase/migrations/), a private `report-photos` bucket and the `treeguard` and `dispatch` Edge Functions. The maintainer configures a worker secret and [scheduled cleanup](supabase/schedule.sql). See the [deployment steps](docs/Demo.md#hosted-setup-for-the-project-maintainer).
 - **Signed demo** uses the release build and the team's HTTPS gateway by default. Check for a local URL override before running `.\gradlew.bat :app:assembleRelease` and `.\tools\sign-demo.ps1` on Windows. Use separate devices or emulator profiles for debug and release because they share a package name and use different signing keys.
 
 ## Architecture
@@ -104,16 +104,14 @@ flowchart LR
     App -->|"HTTPS and Firebase ID token"| API["Supabase · treeguard"]
     API --> DB["PostgreSQL and PostGIS"]
     API --> Media["Private photo storage"]
-    Cron["Supabase Cron"] --> Worker["dispatch"]
+    Cron["Supabase Cron"] --> Worker["dispatch · retention cleanup"]
     Worker --> DB
     Worker --> Media
-    Worker --> FCM["Firebase Cloud Messaging"]
-    FCM --> App
 ```
 
 - **Reporting.** The app prepares a JPEG up to 512 KiB, stores the queued report locally and retries using the same UUID. The gateway checks the session and campus boundary, then publishes the report. The author's note stays private. Visible photos use temporary signed links. [Reporting details](docs/M2.md)
 - **Zones.** Reports of the same category within 25 m can join a zone. Two eligible reports from distinct active accounts with visible photos and qualifying timestamps can corroborate it. The **Other** category stays community-reported. Community zones normally expire after 24 hours and corroborated zones after 72 hours. The 35 m map circle is illustrative.
-- **Alerts.** Corroboration creates one inbox delivery per opted-in account with a saved location within 65 m. Multiple matching pins still produce one entry. The worker rechecks eligibility before sending push notifications. Broadcasts use separate consent and a 30-minute campus-wide limit.
+- **Alerts.** Corroboration creates one inbox delivery per opted-in account with a saved location within 65 m. Multiple matching pins still produce one entry. Return to the home screen to see the unread count or tap **Refresh** in the inbox. Opening an item marks it as read. Broadcasts use separate consent and a 30-minute campus-wide limit.
 - **Moderation.** Hiding evidence can downgrade a zone and cancel unsent alerts. Resolving it removes it from the active map. The admin export contains aggregate counts and resolution statistics.
 - **Classification.** Debug includes an experimental 89 MB CLIP model running through ONNX Runtime. The pilot fell short of the team's coverage target, so release uses manual categories. [Model setup](docs/M3.md) · [Evaluation](docs/M3-validation.md)
 
@@ -123,7 +121,7 @@ flowchart LR
 | --- | --- |
 | [app/src/main](app/src/main/) | Shared Android screens, resources, networking and campus data |
 | [app/src/debug](app/src/debug/) · [app/src/release](app/src/release/) | Build-specific account controls and classifier behavior |
-| [supabase/functions](supabase/functions/) | Authenticated gateway, shared handlers and notification worker |
+| [supabase/functions](supabase/functions/) | Authenticated gateway, shared handlers and cleanup worker |
 | [supabase/migrations](supabase/migrations/) | Authoritative schema and database functions in deployment order |
 | [tools/admin-demo](tools/admin-demo/) | Local server, sample data, integration tests and emulator launcher |
 | [docs](docs/) | Setup, module notes, validation results and rehearsal guide |
@@ -141,7 +139,7 @@ npm.cmd --prefix tools/admin-demo test
 node tools/admin-demo/map-load.mjs
 ```
 
-The connected tests require a running emulator. The local load script measures map and detail reads against an in-memory database. For hosted performance, real push and multi-device checks, use the [validation record](docs/Demo.md). [GitHub Actions](.github/workflows/check.yml) runs the build, JVM tests, lint, database tests and Deno checks on pull requests and pushes to `main`.
+The connected tests require a running emulator. The local load script measures map and detail reads against an in-memory database. For hosted performance and multi-device checks, use the [validation record](docs/Demo.md). [GitHub Actions](.github/workflows/check.yml) runs the build, JVM tests, lint, database tests and Deno checks on pull requests and pushes to `main`.
 
 ## Troubleshooting
 
@@ -151,7 +149,7 @@ The connected tests require a running emulator. The local load script measures m
 | Login appears instead of Local demo | Rebuild using the loopback override in the local commands and reinstall the debug APK. |
 | Local server unavailable | Keep the launcher running. Check that exactly one emulator is online, then restart the launcher after an emulator reboot. |
 | APK signature mismatch | Use a separate emulator profile or device. Save pending drafts before replacing a build. |
-| Missing photo or notification | Use an uploaded test photo for the Reporter account. Check the inbox for local alerts. Real push requires staging, device permission and the dispatch worker. |
+| Missing photo or notification | Use an uploaded test photo for the Reporter account. Save your preferences before the alert is created, then refresh the in-app inbox. |
 | Hosted routes return 404 | Verify the gateway URL and deployment revision with the backend maintainer. |
 
 ## Contributing

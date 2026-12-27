@@ -363,12 +363,6 @@ test("FR6.2 dismiss_flag, hide_photo downgrade, alert cancellation, and idempote
     const eventRow = await db.query("select state from treeguard.alert_events where id='00000000-0000-4000-8000-000000000031'");
     assert.equal(eventRow.rows[0].state, "cancelled");
 
-    const attempts = await db.query("select device_id, state from treeguard.push_attempts order by device_id");
-    assert.deepEqual(attempts.rows, [
-        { device_id: "00000000-0000-4000-8000-000000000033", state: "cancelled" },
-        { device_id: "00000000-0000-4000-8000-000000000034", state: "sent" },
-    ]);
-
     // Audit has exactly 2 rows (initial dismiss + hide_photo) and stores no note/coordinates
     const audits = await db.query("select action, detail from treeguard.admin_audit order by created_at");
     assert.equal(audits.rows.length, 2);

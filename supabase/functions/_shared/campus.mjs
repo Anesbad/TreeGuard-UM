@@ -44,7 +44,7 @@ async function readBody(request) {
 export async function handleCampus(req, path, actor, rpc, boundary) {
   const method = req.method;
   const match = path.match(
-    /^\/(zones|parking\/areas|devices|alerts|reports)\/([^/]+)(\/read|\/flags)?$/,
+    /^\/(zones|parking\/areas|alerts|reports)\/([^/]+)(\/read|\/flags)?$/,
   );
   const target = match?.[2] ?? null;
   const route = method + " " + (match ? "/" + match[1] + "/id" + (match[3] || "") : path);
@@ -53,8 +53,6 @@ export async function handleCampus(req, path, actor, rpc, boundary) {
     "DELETE /parking/areas/id": "delete_area",
     "PUT /parking/spot": "spot",
     "DELETE /parking/spot": "delete_spot",
-    "PUT /devices/id": "device",
-    "DELETE /devices/id": "delete_device",
     "PATCH /me/alerts": "preferences",
     "PUT /alerts/id/read": "read",
     "POST /admin/broadcasts": "broadcast",
@@ -117,7 +115,7 @@ export async function handleCampus(req, path, actor, rpc, boundary) {
       typeof s === "string" && s.trim().length > 0 && s.length <= max && !/[\x00-\x1f]/.test(s);
     if (
       op === "area" && !valid(body.label, 40) || op === "broadcast" && !valid(body.message, 140) ||
-      op === "device" && !valid(body.token, 2048) || op === "preferences" &&
+      op === "preferences" &&
         (typeof body.targeted_enabled !== "boolean" || typeof body.broadcast_enabled !== "boolean")
     ) return invalid();
     return ok(
