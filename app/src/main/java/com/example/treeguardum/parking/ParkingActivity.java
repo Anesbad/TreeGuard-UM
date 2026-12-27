@@ -46,7 +46,7 @@ public final class ParkingActivity extends CommunityScreen {
             });
         });
         findViewById(R.id.area).setOnClickListener(v->edit(null,false));
-        findViewById(R.id.spot).setOnClickListener(v->edit(null,true));
+        findViewById(R.id.spot).setOnClickListener(v->askConsent());
         setup();
     }
 
@@ -77,6 +77,13 @@ public final class ParkingActivity extends CommunityScreen {
             findViewById(R.id.area).setEnabled(count<3);
             status.setText(count+" of 3 saved areas");
         });
+    }
+
+    private void askConsent(){
+        new AlertDialog.Builder(this).setTitle("Confirm parking status")
+                .setMessage("TreeGuard uses your parking location only to alert you about tree hazards nearby. "
+                        +"Other users cannot see it. It expires after 12 hours and you can clear it at any time.")
+                .setNegativeButton("Cancel",null).setPositiveButton("I agree",(d,w)->edit(null,true)).show();
     }
 
     private void edit(Place old,boolean temporary){
