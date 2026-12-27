@@ -63,7 +63,8 @@ public class MainActivity extends AppCompatActivity {
                 finish();
                 return;
             }
-            user.getIdToken(false).addOnCompleteListener(this, task -> refreshSession());
+            com.example.treeguardum.report.ReportApp application=(com.example.treeguardum.report.ReportApp)getApplication();
+            application.auth.load(user,()->{if(!isFinishing()&&!isDestroyed()&&sessionStatusView!=null)refreshSession();});
         } else if (!container.getSessionProvider().isSignedIn()) {
             DebugSessionControls.installSessionProvider(container);
         }
@@ -85,14 +86,28 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, ProfileActivity.class)));
         findViewById(R.id.changeRolesButton).setOnClickListener(v ->
                 startActivity(new Intent(this, ChangeRolesActivity.class)));
+        findViewById(R.id.campus_map).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.treeguardum.map.MapActivity.class)));
+        findViewById(R.id.parking).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.treeguardum.parking.ParkingActivity.class)));
+        findViewById(R.id.inbox).setOnClickListener(v ->
+                startActivity(new Intent(this, com.example.treeguardum.parking.InboxActivity.class)));
+        findViewById(R.id.profileButton).setVisibility(!"http://127.0.0.1:8786/v1".equals(ApiConfig.baseUrl()) ? View.VISIBLE : View.GONE);
+        findViewById(R.id.text_session_error).setOnClickListener(v->{
+            FirebaseUser user=FirebaseAuth.getInstance().getCurrentUser();
+            if(user!=null&&!"http://127.0.0.1:8786/v1".equals(ApiConfig.baseUrl())){
+                ((com.example.treeguardum.report.ReportApp)getApplication()).auth.load(user,()->{
+                    if(!isFinishing()&&!isDestroyed())refreshSession();
+                });
+            }else refreshSession();
+        });
         DebugSessionControls.attach(this, debugContainer, this::refreshSession);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (container.getSessionProvider().cachedUid() != null
-                && !container.getSessionProvider().isSignedIn()) {
+        if (sessionStatusView==null || isFinishing()) {
             return;
         }
         refreshSession();
@@ -102,7 +117,7 @@ public class MainActivity extends AppCompatActivity {
         int run = ++generation;
         findViewById(R.id.m2_actions).setVisibility(View.GONE);
         String cached = getSharedPreferences("m2_session",0).getString("uid",null);
-        if (!container.getSessionProvider().isSignedIn()) {
+        if (container.getSessionProvider().cachedUid()==null) {
             getSharedPreferences("m2_session",0).edit().clear().apply();
             cached = null;
         }
@@ -118,9 +133,15 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.changeRolesButton).setVisibility(View.GONE);
 
         if (!container.getSessionProvider().isSignedIn()) {
-            container.setCurrentProfile(null);
             progressBar.setVisibility(View.GONE);
-            sessionStatusView.setText(R.string.session_signed_out);
+            if(localUid==null){
+                container.setCurrentProfile(null);
+                sessionStatusView.setText(R.string.session_signed_out);
+            }else{
+                sessionStatusView.setText(R.string.session_unavailable);
+                errorView.setText("Offline or session unavailable. Tap to retry.");
+                errorView.setVisibility(View.VISIBLE);
+            }
             return;
         }
 
@@ -137,11 +158,17 @@ public class MainActivity extends AppCompatActivity {
                     container.setCurrentProfile(profile);
                     getSharedPreferences("m2_session",0).edit().putString("uid",profile.uid).apply();
                     findViewById(R.id.m2_actions).setVisibility(View.VISIBLE);
+                    String alert=getIntent().getStringExtra("alert_id");
+                    getIntent().removeExtra("alert_id");
+                    if(alert!=null&&profile.uid.equals(getIntent().getStringExtra("alert_owner"))){
+                        startActivity(new Intent(this,com.example.treeguardum.parking.InboxActivity.class).putExtra("alert_id",alert));
+                    }
                     ReportWorker.recover(this);
+                    com.example.treeguardum.parking.AlertsService.sync(this,profile);
                     String role = profile.displayRole() != null ? profile.displayRole() : "Unknown";
                     sessionStatusView.setText(getString(R.string.session_signed_in, role));
                     adminButton.setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);
-                    findViewById(R.id.changeRolesButton).setVisibility(profile.isAdmin() ? View.VISIBLE : View.GONE);
+                    findViewById(R.id.changeRolesButton).setVisibility(profile.isAdmin() && !"http://127.0.0.1:8786/v1".equals(ApiConfig.baseUrl()) ? View.VISIBLE : View.GONE);
                 });
             } catch (ApiError error) {
                 container.getMainHandler().post(() -> {
@@ -155,7 +182,7 @@ public class MainActivity extends AppCompatActivity {
                         getSharedPreferences("m2_session",0).edit().clear().apply();
                     }
                     sessionStatusView.setText(R.string.session_unavailable);
-                    errorView.setText(error.getMessage());
+                    errorView.setText(error.getMessage()+" Tap to retry.");
                     errorView.setVisibility(View.VISIBLE);
                 });
             }

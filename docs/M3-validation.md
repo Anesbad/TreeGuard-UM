@@ -22,7 +22,7 @@ To reproduce locally, run `python tools/m3/evaluate.py build/m3/public` with the
 
 ## Integration evidence
 
-Codex ran 31 JVM tests, 15 backend tests and two Android instrumentation tests during development. Debug build succeeded. Lint reported 56 warnings and zero errors. The instrumentation input was synthetic.
+Development checks covered 31 JVM tests, 15 backend tests and two Android instrumentation tests. Debug build succeeded. Lint reported 56 warnings and zero errors. The instrumentation input was synthetic.
 
 The gallery flow accepted a suggestion, allowed correction and reset the choice on replacement. The separate emulator camera test disabled Wi-Fi and mobile data while leaving the local ADB tunnel configured. The model scored fallen tree at 57.3%. Manual selection of Other produced a pending report. After reconnect the fixture returned HTTP 201 for `20edcb83-f1fd-467a-90fe-e27b33d6270b`. Room retained fallen_tree, low_confidence and the final other category. The M6 admin API returned other for the same UUID. This tests local integration only.
 

@@ -1,0 +1,20 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/m2_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:orientation="horizontal" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/m2_back" android:text="@string/back" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        <TextView android:text="@string/parking" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textAppearance="?attr/textAppearanceTitleLarge" android:textStyle="bold"/>
+        <Button android:id="@+id/refresh" android:text="@string/refresh" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:padding="20dp" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/status" android:accessibilityLiveRegion="polite" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/nearby" android:text="@string/nearby" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/bulletins" android:text="@string/bulletins" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/save_preferences" android:text="@string/preferences" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <TextView android:text="@string/parking_hint" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/spot" android:text="@string/spot" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/area" android:text="@string/area" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <LinearLayout android:id="@+id/rows" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -32,6 +32,8 @@ test("M2 and M6 on a single temporary PostGIS database",async t=>{
         assert.equal((await respond(upload(data(),"reporter",Buffer.alloc(524289)))).status,413);
     });
     await t.test("lost response followed by two retries publishes one report and one linked photo",async()=>{
+        // Malformed requests consumed a separate per-minute staging budget in the previous case.
+        await db.exec("delete from treeguard.rate_windows where route='upload'");
         const first=await respond(upload(d));
         ack=await first.json();
         assert.equal(first.status,201,JSON.stringify(ack));assert.equal(ack.zone_state,"community_reported");

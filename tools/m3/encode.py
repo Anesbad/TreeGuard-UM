@@ -5,7 +5,7 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 cache = Path("build/m3")
-assets = Path("app/src/main/assets/m3")
+assets = Path("app/src/debug/assets/m3")
 prompts = {
     "leaning_tree": ["a standing tree with its trunk leaning dangerously sideways",
                      "a tilted tree about to fall over"],

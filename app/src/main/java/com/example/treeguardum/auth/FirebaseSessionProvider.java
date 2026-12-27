@@ -12,6 +12,19 @@ public class FirebaseSessionProvider
 
     private FirebaseAuth mAuth;
     private volatile String token;
+    private volatile String tokenUid;
+
+    public void load(FirebaseUser user, Runnable ready) {
+        user.getIdToken(false).addOnCompleteListener(result -> {
+            if (user.getUid().equals(cachedUid())) {
+                if(result.isSuccessful()){
+                    token=result.getResult().getToken();
+                    tokenUid=user.getUid();
+                }
+                ready.run();
+            }
+        });
+    }
 
     public FirebaseSessionProvider() {
         mAuth = FirebaseAuth.getInstance();
@@ -22,18 +35,15 @@ public class FirebaseSessionProvider
                 token = null;
                 return;
             }
-            user.getIdToken(false).addOnSuccessListener(result -> {
-                if (user.getUid().equals(cachedUid())) {
-                    token = result.getToken();
-                }
-            });
+            load(user,()->{});
         });
     }
 
     @Nullable
     @Override
     public String getAccessToken() {
-        return token;
+        String uid=cachedUid();
+        return uid!=null && uid.equals(tokenUid) ? token : null;
     }
 
     @Override
@@ -59,8 +69,11 @@ public class FirebaseSessionProvider
             return null;
         }
         try {
-            token = Tasks.await(user.getIdToken(true)).getToken();
-            return token;
+            String refreshed=Tasks.await(user.getIdToken(true)).getToken();
+            if (!user.getUid().equals(cachedUid())) return null;
+            token=refreshed;
+            tokenUid=user.getUid();
+            return refreshed;
         } catch (Exception e) {
             return null;
         }

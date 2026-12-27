@@ -177,7 +177,7 @@ public final class ReportActivity extends ReportScreen {
         if(inference!=null)inference.cancel(false);
         prediction=null;
         accept.setVisibility(View.GONE);
-        analysis.setText(R.string.m3_loading);
+        analysis.setText(com.example.treeguardum.BuildConfig.DEBUG?R.string.m3_loading:R.string.m3_manual);
         File photo=image;
         inference=app.getIoExecutor().submit(()->{
             Prediction result=PhotoClassifier.classify(getApplicationContext(),photo);
@@ -191,7 +191,7 @@ public final class ReportActivity extends ReportScreen {
 
     private void showPrediction(){
         if(prediction.category==null){
-            analysis.setText(R.string.m3_unavailable);
+            analysis.setText("validation_pending".equals(prediction.reason)?R.string.m3_manual:R.string.m3_unavailable);
             return;
         }
         boolean confident=prediction.reason==null;
@@ -279,7 +279,7 @@ public final class ReportActivity extends ReportScreen {
         d.lat=lat;d.lng=lng;d.location_source=source;d.accuracy_m=accuracy;
         d.captured_at=ReportData.utc(captured);
         d.category=ReportData.TYPES[types.getSelectedItemPosition()-1];
-        (prediction==null?Prediction.manual("analysis_pending"):prediction).applyTo(d);
+        (prediction==null?Prediction.manual(com.example.treeguardum.BuildConfig.DEBUG?"analysis_pending":"validation_pending"):prediction).applyTo(d);
         d.photo_share_consent_version="m2-v1";
         String memo=note.getText().toString().trim();
         d.note=memo.isEmpty()?null:memo;

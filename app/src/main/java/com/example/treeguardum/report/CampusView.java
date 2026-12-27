@@ -18,8 +18,8 @@ public final class CampusView extends View {
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float dp=getResources().getDisplayMetrics().density;
     private double cx=101.6559,cy=3.12575,level=1,lat=Double.NaN,lng;
-    interface Listener { void selected(double lat,double lng); }
-    Listener listener;
+    public interface Listener { void selected(double lat,double lng); }
+    public Listener listener;
     public CampusView(Context c, AttributeSet attrs) {
         super(c,attrs);
         if (data==null) try (Reader r=new InputStreamReader(c.getAssets().open("m2_campus.json"),StandardCharsets.UTF_8)) {
@@ -30,18 +30,18 @@ public final class CampusView extends View {
     private double scale(){ return level*Math.min(getWidth()/.0175,getHeight()/.0265); }
     private float x(double longitude){return (float)(getWidth()/2.0+(longitude-cx)*scale());}
     private float y(double latitude){return (float)(getHeight()/2.0-(latitude-cy)*scale());}
-    void zoom(boolean in){
+    public void zoom(boolean in){
         level=Math.max(1,Math.min(8,level*(in?2:.5)));
         cx=level==1 || Double.isNaN(lat)?101.6559:lng;
         cy=level==1 || Double.isNaN(lat)?3.12575:lat;
         invalidate();
     }
-    void pin(double a,double b){
+    public void pin(double a,double b){
         lat=a;lng=b;
         if (level>1 && (x(b)<0||x(b)>getWidth()||y(a)<0||y(a)>getHeight())) {cx=b;cy=a;}
         invalidate();
     }
-    boolean contains(double a,double b){
+    public boolean contains(double a,double b){
         double[][] p=data.boundary;
         boolean inside=false;
         for(int i=0,j=p.length-1;i<p.length;j=i++){

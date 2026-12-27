@@ -17,7 +17,7 @@ Server-side backend contract for **M6 (FR6.1–FR6.3)** aligned with the 13 Dec 
 
 ## Integration Requirements for M1 / M2 / M4 / M5
 
-1. **Apply order:** Apply `install.sql` **after** the shared `treeguard` schema and PostGIS (`extensions` schema).
+1. **Apply order:** Use the ordered [migrations](../migrations/) for the integrated project. The standalone `install.sql` is a historical reference. The campus migration also updates moderation and zone recomputation.
 2. **Gateway auth:** The Edge Function gateway must verify the Firebase RS256 ID token and email verification first, then pass `verifiedUid` separately to `handleAdmin`. Every RPC re-checks `treeguard.profiles` (`role = 'admin'` and `state = 'active'`) inside the transaction.
 3. **Shared advisory lock:** `publish_report` (M1/M2) and the zone-expiry worker (M5) **must** acquire `pg_advisory_xact_lock(12007, 1)` before reading/updating zone state or alert events so moderation, publication, and expiry serialise cleanly.
 4. **Permissions:** `anon` and `authenticated` have no access to `treeguard.admin_areas` or `api.m6_*`; only `service_role` may execute the RPCs.

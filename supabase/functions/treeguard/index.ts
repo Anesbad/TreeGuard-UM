@@ -1,5 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5";
+import { handleCampus } from "../_shared/campus.mjs";
+import polygon from "../_shared/m2-boundary.json" with { type: "json" };
 import { handleAdmin } from "../_shared/admin.ts";
 import { m2Routes } from "../_shared/m2-gateway.ts";
 
@@ -28,19 +30,16 @@ async function callSql(name: string, args: Record<string, unknown>) {
   return data;
 }
 
-Deno.serve(async (req) => {
+async function gateway(req: Request) {
   const url = new URL(req.url);
   const path = url.pathname.slice(url.pathname.lastIndexOf("/v1/") + 3);
 
-      // decide which request this is
+  // decide which request this is
   const isMe = req.method === "GET" && url.pathname.endsWith("/v1/me");
   const roleMatch = url.pathname.match(/\/v1\/admin\/users\/([^/]+)\/role$/);
   const isSetRole = req.method === "PUT" && roleMatch !== null;
   const isReports = path.startsWith("/reports");
   const isAdmin = path.startsWith("/admin/");
-  if (!isMe && !isSetRole && !isReports && !isAdmin) {
-    return jsonError(404, "NOT_FOUND", "Not found");
-  }
 
   // get bearer token
   const authHeader = req.headers.get("Authorization") ?? "";
@@ -56,6 +55,7 @@ Deno.serve(async (req) => {
   let payload;
   try {
     const res = await jwtVerify(token, JWKS, {
+      requiredClaims: ["exp", "iat", "sub"],
       algorithms: ["RS256"],
       audience: PROJECT_ID,
       issuer: `https://securetoken.google.com/${PROJECT_ID}`,
@@ -96,16 +96,22 @@ Deno.serve(async (req) => {
   }
 
   // block disabled accounts even if their firebase token is still valid
-  if (profile?.state !== "active") {
+  if (profile?.state !== "active" && !(path === "/me" && req.method === "DELETE")) {
     return jsonError(403, "ACCOUNT_DISABLED", "Your account is disabled");
   }
+
+  if (path === "/me" && req.method === "DELETE" && now - payload.auth_time > 300) {
+    return jsonError(401, "RECENT_SIGN_IN_REQUIRED", "Sign in again before deleting your account.");
+  }
+  const campus = await handleCampus(req, path, payload.sub, callSql, polygon.coordinates[0]);
+  if (campus) return campus;
 
   if (isSetRole) {
     if (profile?.role !== "admin") {
       return jsonError(403, "ADMIN_REQUIRED", "Admin access required");
     }
 
-    if (now - Number(payload.auth_time) > 300) {
+    if (now - Number(payload.auth_time) > 600) {
       return jsonError(401, "RECENT_SIGN_IN_REQUIRED", "Please sign in again");
     }
 
@@ -130,6 +136,9 @@ Deno.serve(async (req) => {
       }
       if (msg === "USER_NOT_FOUND") {
         return jsonError(404, "USER_NOT_FOUND", "User not found");
+      }
+      if (msg === "TARGET_DISABLED") {
+        return jsonError(409, "TARGET_DISABLED", "This account is disabled");
       }
       if (msg === "LAST_ADMIN") {
         return jsonError(409, "LAST_ADMIN", "Cannot remove the last active admin");
@@ -171,4 +180,11 @@ Deno.serve(async (req) => {
     targeted_enabled: profile.targeted_enabled,
     broadcast_enabled: profile.broadcast_enabled,
   }, { headers: { "cache-control": "no-store" } });
+}
+
+Deno.serve(async (req) => {
+  const start = Date.now();
+  const res = await gateway(req).catch(() => jsonError(503, "SERVER_ERROR", "Try again later."));
+  console.log(JSON.stringify({ method: req.method, status: res.status, ms: Date.now() - start }));
+  return res;
 });

@@ -28,7 +28,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.treeguardum.R;
-import com.example.treeguardum.core.ApiClient;
+import com.example.treeguardum.core.PhotoDownload;
 import com.example.treeguardum.core.ApiError;
 import com.example.treeguardum.core.AppContainer;
 import com.example.treeguardum.core.SessionProfile;
@@ -56,12 +56,10 @@ public final class AdminReviewActivity extends AppCompatActivity {
     private static final String STATE_REPORT = "state_admin_report";
     private static final String STATE_MODIFIED = "state_admin_modified";
     private static final String STATE_REVOKED = "state_admin_revoked";
-    private static final int MAX_PHOTO_BYTES = 512 * 1024;
 
     private AppContainer container;
     private AdminRepository repository;
     private AdminReviewViewModel review;
-    private OkHttpClient photoHttpClient;
 
     private AdminModels.AdminReportItem report;
     private int photoGeneration;
@@ -132,7 +130,6 @@ public final class AdminReviewActivity extends AppCompatActivity {
         }
 
         repository = new AdminRepository(container.getApiClient());
-        photoHttpClient = ApiClient.defaultHttpClient();
 
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_admin_review);
@@ -314,7 +311,7 @@ public final class AdminReviewActivity extends AppCompatActivity {
                     postPhotoMessage(getString(R.string.admin_review_photo_unavailable), false);
                     return;
                 }
-                Bitmap bitmap = downloadPhotoBitmap(meta.url);
+                Bitmap bitmap = PhotoDownload.load(meta.url);
                 container.getMainHandler().post(() -> {
                     if (generation != photoGeneration || isFinishing() || isDestroyed()) {
                         return;
@@ -350,56 +347,6 @@ public final class AdminReviewActivity extends AppCompatActivity {
     }
 
     @Nullable
-    private Bitmap downloadPhotoBitmap(@NonNull String signedUrl) throws IOException {
-        okhttp3.HttpUrl url = okhttp3.HttpUrl.parse(signedUrl);
-        if (url == null || !url.username().isEmpty() || !url.password().isEmpty()) return null;
-        boolean localFixture = com.example.treeguardum.BuildConfig.DEBUG
-                && "http://127.0.0.1:8786/v1".equals(container.getApiClient().getBaseUrl())
-                && "127.0.0.1".equals(url.host()) && url.port() == 8786
-                && url.encodedPath().startsWith("/v1/fixture-photo/");
-        okhttp3.HttpUrl api = okhttp3.HttpUrl.get(container.getApiClient().getBaseUrl());
-        if (!localFixture && (!url.isHttps() || !api.host().equals(url.host()) || api.port() != url.port())) {
-            return null;
-        }
-        Request request = new Request.Builder()
-                .url(url)
-                .get()
-                .header("Cache-Control", "no-store")
-                .build();
-        try (Response response = photoHttpClient.newCall(request).execute()) {
-            if (!response.isSuccessful()) {
-                return null;
-            }
-            ResponseBody body = response.body();
-            if (body == null) {
-                return null;
-            }
-            long length = body.contentLength();
-            if (length > MAX_PHOTO_BYTES) {
-                return null;
-            }
-            byte[] bytes = response.peekBody(MAX_PHOTO_BYTES + 1L).bytes();
-            if (bytes.length == 0 || bytes.length > MAX_PHOTO_BYTES) {
-                return null;
-            }
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
-            opts.inSampleSize = computeSampleSize(opts.outWidth, opts.outHeight, 1280);
-            opts.inJustDecodeBounds = false;
-            return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
-        }
-    }
-
-    private static int computeSampleSize(int width, int height, int maxDim) {
-        int sample = 1;
-        int largest = Math.max(width, height);
-        while (largest / sample > maxDim) {
-            sample *= 2;
-        }
-        return sample;
-    }
-
     private void postPhotoMessage(@NonNull String message, boolean showRetry) {
         container.getMainHandler().post(() -> {
             if (isFinishing() || isDestroyed()) {

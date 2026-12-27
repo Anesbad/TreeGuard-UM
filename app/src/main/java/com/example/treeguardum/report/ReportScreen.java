@@ -8,10 +8,10 @@ import androidx.core.view.*;
 import com.example.treeguardum.R;
 import com.example.treeguardum.core.*;
 
-abstract class ReportScreen extends AppCompatActivity {
-    final AppContainer app=AppContainer.getInstance();
-    String owner;
-    boolean begin(int layout,Bundle state) {
+public abstract class ReportScreen extends AppCompatActivity {
+    protected final AppContainer app=AppContainer.getInstance();
+    protected String owner;
+    protected boolean begin(int layout,Bundle state) {
         WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(layout);
         View root=findViewById(R.id.m2_root);
@@ -28,7 +28,7 @@ abstract class ReportScreen extends AppCompatActivity {
         findViewById(R.id.m2_back).setOnClickListener(v->finish());
         return true;
     }
-    boolean active(){
+    protected boolean active(){
         String uid=app.getSessionProvider().cachedUid();
         SessionProfile p=app.getCurrentProfile();
         return !isDestroyed() && !isFinishing() && owner!=null &&
@@ -36,5 +36,5 @@ abstract class ReportScreen extends AppCompatActivity {
     }
     @Override protected void onSaveInstanceState(Bundle out){super.onSaveInstanceState(out);out.putString("owner",owner);}
     @Override protected void onResume(){super.onResume();if(!active())finish();}
-    void say(String msg){if(active())Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
+    protected void say(String msg){if(active())Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
 }

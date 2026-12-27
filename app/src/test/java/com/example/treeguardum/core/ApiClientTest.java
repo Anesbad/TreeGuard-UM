@@ -64,6 +64,25 @@ public class ApiClientTest {
     }
 
     @Test
+    public void parkingWrites_preserveKeyAndUseTheCorrectVerb() throws Exception {
+        AtomicReference<Request> sent=new AtomicReference<>();
+        ApiClient api=clientWith(()->"owner",chain->{
+            sent.set(chain.request());
+            return reply(chain.request(),200,"application/json","{}");
+        });
+        api.change("PUT","/parking/spot",Collections.singletonMap("lat",3.12),"same-key",Object.class);
+        assertEquals("PUT",sent.get().method());
+        assertEquals("same-key",sent.get().header("Idempotency-Key"));
+        assertEquals("Bearer owner",sent.get().header("Authorization"));
+        api.change("PATCH","/me/alerts",Collections.singletonMap("targeted_enabled",false),null,Object.class);
+        assertEquals("PATCH",sent.get().method());
+        assertNull(sent.get().header("Idempotency-Key"));
+        api.change("DELETE","/parking/spot",null,null,Object.class);
+        assertEquals("DELETE",sent.get().method());
+        assertNull(sent.get().body());
+    }
+
+    @Test
     public void getMe_whenSignedOut_throws401WithoutHttpCall() {
         AtomicInteger calls = new AtomicInteger();
         ApiClient client = clientWith(() -> null, chain -> {
