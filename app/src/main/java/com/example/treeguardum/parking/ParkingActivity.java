@@ -39,10 +39,10 @@ import java.util.Date;
 public class ParkingActivity extends AppCompatActivity {
 
     private static final int LOCATION_PERMISSION_REQUEST = 100;
-    private static final int MAX_SAVED_AREAS = 5;
+    private static final int MAX_SAVED_AREAS = 3;
 
     private static final long PARKING_DURATION_MS =
-            2 * 60 * 60 * 1000L;
+            12 * 60 * 60 * 1000L;
 
     private static final long LOCATION_TIMEOUT_MS = 20000L;
 
@@ -298,7 +298,7 @@ public class ParkingActivity extends AppCompatActivity {
                 .setMessage(
                         "TreeGuard uses your parking location only to alert "
                                 + "you about tree hazards nearby. Other users "
-                                + "cannot see it. It expires after two hours "
+                                + "cannot see it. It expires after 12 hours "
                                 + "and you can clear it at any time."
                 )
                 .setPositiveButton("I Agree", (dialog, which) -> {
@@ -491,7 +491,7 @@ public class ParkingActivity extends AppCompatActivity {
         }
 
         if (parkingAreas.size() >= MAX_SAVED_AREAS) {
-            showToast("You can save up to 5 parking areas.");
+            showToast("You can save up to 3 parking areas.");
             return;
         }
 
@@ -515,7 +515,7 @@ public class ParkingActivity extends AppCompatActivity {
                     }
 
                     if (parkingAreas.size() >= MAX_SAVED_AREAS) {
-                        showToast("You can save up to 5 parking areas.");
+                        showToast("You can save up to 3 parking areas.");
                         return;
                     }
 
@@ -544,7 +544,7 @@ public class ParkingActivity extends AppCompatActivity {
                         }
 
                         if (parkingAreas.size() >= MAX_SAVED_AREAS) {
-                            showToast("You can save up to 5 parking areas.");
+                            showToast("You can save up to 3 parking areas.");
                             return;
                         }
 
