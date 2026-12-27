@@ -28,6 +28,14 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import java.text.DateFormat;
+import java.util.Date;
+
 public class ParkingActivity extends AppCompatActivity {
 
     private static final int LOCATION_PERMISSION_REQUEST = 100;
@@ -76,7 +84,15 @@ public class ParkingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.enableEdgeToEdge(getWindow());
         setContentView(R.layout.activity_parking);
+        ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(R.id.parking_root), (view, insets) -> {
+                    Insets bars = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars());
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                    return insets;
+                });
 
         preferences = getSharedPreferences(
                 "TreeGuardParking",
@@ -97,8 +113,6 @@ public class ParkingActivity extends AppCompatActivity {
         loadParkingAreas();
         displayParkingAreas();
         restoreParkingStatus();
-
-        requestLocationPermissionIfNeeded();
 
         parkHereButton.setOnClickListener(
                 view -> showParkingConsent()
@@ -254,9 +268,7 @@ public class ParkingActivity extends AppCompatActivity {
                     expiresAt
             );
 
-            parkedStatus.setText(
-                    "You are currently marked as parked."
-            );
+            showParkedStatus();
 
             scheduleParkingExpiry();
 
@@ -284,10 +296,10 @@ public class ParkingActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Confirm Parking Status")
                 .setMessage(
-                        "Do you consent to sharing your parking location "
-                                + "with TreeGuard users for nearby hazard alerts? "
-                                + "Your parking status will expire after two hours. "
-                                + "You can clear it manually at any time."
+                        "TreeGuard uses your parking location only to alert "
+                                + "you about tree hazards nearby. Other users "
+                                + "cannot see it. It expires after two hours "
+                                + "and you can clear it at any time."
                 )
                 .setPositiveButton("I Agree", (dialog, which) -> {
 
@@ -310,7 +322,7 @@ public class ParkingActivity extends AppCompatActivity {
 
             String userId = getCurrentUserId();
 
-            if (userId == null || userId.trim().isEmpty()) {
+            if (userId == null || !userId.equals(activeUserId)) {
                 showToast("Please sign in again.");
                 return;
             }
@@ -349,14 +361,22 @@ public class ParkingActivity extends AppCompatActivity {
                     )
                     .apply();
 
-            parkedStatus.setText(
-                    "You are currently marked as parked."
-            );
+            showParkedStatus();
 
             scheduleParkingExpiry();
 
             showToast("Parking status updated!");
         });
+    }
+
+    private void showParkedStatus() {
+        DateFormat time = DateFormat.getTimeInstance(DateFormat.SHORT);
+
+        parkedStatus.setText(
+                "Parked at " + time.format(new Date(parkedAt))
+                        + ". Expires at "
+                        + time.format(new Date(expiresAt)) + "."
+        );
     }
 
     private void scheduleParkingExpiry() {
